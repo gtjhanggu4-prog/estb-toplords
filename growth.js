@@ -79,7 +79,7 @@ const updateLab=(()=>{
   '<small>'+K('왕의 검 제작비 제외 · 40강 이전은 10레벨 단위, 이후는 1단계 단위. 표준 모드에서 적용 시 양 팀의 표준 장비와 스킬을 개별 설정으로 복사합니다. 기존 개별 설정은 덮어쓰므로 먼저 편성을 저장하세요.','Crafting excluded. 10-level blocks to 40, then single steps. Applying in standard mode copies both teams to individual settings. Save first.')+'</small>'+
   '<h3>'+K('보유 재료','Inventory')+'</h3>'+grid(...amounts.map((k,i)=>field(k,res()[i])),field('honor',K('명예','Honor')))+
   detail(K('상점 · 패키지 · 대전 배점 조정','Shop & scoring'),grid(...['stock','limit','qty','price','orePts','ironPts'].map((k,i)=>field(k,K(['MR 현재 재고','MR 재입고량','팩당 강화석','팩 가격 ₩','강화석 점수','선철 점수'][i],['MR stock','MR refill','Ore per pack','Pack ₩','Ore points','Iron points'][i])))))+
-  '<div id="bill">'+budget()+'</div>'+note(K('투자 전후 모의전은 현재 모드에서 다른 장비를 유지하고 시작·목표 검을 각각 장착합니다. 동일 난수로 100회씩 비교합니다.','Compare 100 paired trials with other gear fixed and the selected start/target sword.'))+
+  '<div id="bill">'+budget()+'</div>'+note(K('투자 전후 모의전은 실측 합계를 제외하고 현재 모드에서 다른 장비를 유지하고 시작·목표 검을 각각 장착합니다. 동일 난수로 100회씩 비교합니다.','Compare 100 paired trials with other gear fixed and the selected start/target sword.'))+
   button('mr',K('MR 피해 가정 ','MR damage ')+(lab.mr?'+10%':'OFF'))+' '+button('compare',K('승률 비교','Compare'))+' '+button('apply',K('목표 검 적용','Equip target'),'action')+
   '<div id="delta" role="status"></div><small>'+K('15단계부터 무기 수치 추정. 10%는 유저 제보 기반이며 기본 꺼짐. 실제 승률과 다를 수 있습니다.','Estimated weapon stats from step 15. Optional 10% from player reports. Model only.')+'</small>';
  }
@@ -165,11 +165,12 @@ const updateLab=(()=>{
     }
     const rec=JSON.parse(localStorage.getItem(slotKey));
     rows=rec.rows;standard=rec.standard;seconds=rec.seconds;decisive=rec.decisive;randomSeed=rec.randomSeed;
-    configs[0]=rec.configs[0];configs[1]=rec.configs[1];Object.assign(lab,rec.lab);page=-1
+    configs[0]=rec.configs[0];configs[1]=rec.configs[1];Object.assign(lab,{strict:false},rec.lab);page=-1
    }catch{alert(K('브라우저 저장 공간을 확인하세요.','Check browser storage.'));return}
   }
   if(id.startsWith('team')){rows[0]=presets[v].slice();page=-1}
   if(id.startsWith('cap')){lab.castles[v]=p.to;for(const k in configs[v])configs[v][k].level=Math.min(configs[v][k].level,p.to*5);for(const i of rows[v])if(i>=0)config(v,i).level=p.to*5}
+  if(lab.strict&&['mr','compare'].includes(id)){alert(K('실측 모드에서는 추정 비교를 사용할 수 없습니다. 장비별 실측값 입력 후 각각 전투를 실행하세요.','No simulated gear comparison in panel mode. Run each loadout separately.'));return}
   if(id==='mr')lab.mr=lab.mr?0:10;
   if(['read','apply','compare'].includes(id)){
    const s=p.side,i=rows[s][p.slot],msg=t=>$('delta').textContent=t;
@@ -196,7 +197,7 @@ const updateLab=(()=>{
     const base=battleConfig(s,i,p.slot);
     try{
      const reports=[p.start,p.end].map(n=>{
-      const temp=structuredClone(base);temp.weaponRanks=c.weaponRanks;equip(temp,n);previewBlade={side:s,id:i,value:temp};
+      const temp=structuredClone(base);temp.actual=null;temp.weaponRanks=c.weaponRanks;equip(temp,n);previewBlade={side:s,id:i,value:temp};
       let wins=0,damage=0,draws=0;
       for(let k=0;k<100;k++){
        const z=simulate(rows,battleSeed(k),false,false,duration());wins+=+(z.w===s);draws+=+(z.w===2);damage+=z.all.find(x=>x.i===i&&x.s===s).dmg*10;
