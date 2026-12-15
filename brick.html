@@ -1143,8 +1143,8 @@ const updateLab=(()=>{
  function update(){
   const tabs=[['조합','무기','게임 정보'],['Squads','Gear','Guide'],['Équipe','Armes','Guide'],['Team','Waffen','Infos'],['Takım','Silah','Rehber'],['التشكيلة','المعدات','الدليل'],['تیم','تجهیزات','راهنما']][locales.indexOf(language)];
   const expanded=[...box.querySelectorAll('details[open]')].map(d=>d.querySelector('summary').textContent);
-  if(!html.isConnected)document.querySelector('.tray').after(html);
-  nav.innerHTML=tabs.map((t,i)=>button('tab'+i,t,page===i?'on':'')).join('');
+  if(!html.isConnected)document.querySelector('.formationLayout').before(html);
+  nav.innerHTML=[1,0,2].map(i=>button('tab'+i,tabs[i],page===i?'on':'')).join('');
   box.hidden=page<0;box.innerHTML='';
   if(page<0)return;
   dockType=page===0?2:0;
@@ -1169,7 +1169,7 @@ const updateLab=(()=>{
  html.onclick=e=>{
   const id=e.target.dataset.do;if(!id||working)return;
   const v=Number(id.slice(-1));
-  if(id==='close'||id.startsWith('tab')){page=id==='close'||page===v?-1:v;if(page===1){p.side=activeSide;p.slot=activePos}update();if(page>=0)html.scrollIntoView({block:page===2?'start':'nearest'});return}
+  if(id==='close'||id.startsWith('tab')){page=id==='close'||page===v?-1:v;if(page===1){p.side=activeSide;p.slot=activePos}update();if(page>=0&&html.getBoundingClientRect().top<0)html.scrollIntoView({block:'start'});return}
   if(/^(save|load)/.test(id)){
    const slotKey=key+'-slot'+v;
    try{
