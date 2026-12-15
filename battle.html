@@ -4,16 +4,16 @@ const names='네프스키 아틸라 부디카 마르텔 클레오파트라 에�
 function bonus(ids){let c=[0,0,0];ids.forEach(i=>{if(i<15)c[f[i]]++});c.sort((a,b)=>b-a);if(ids.includes(15))c[0]++;return c[0]==5?20:c[0]==4?15:c[0]==3?(c[1]==2?10:5):0}
 const configs=[{},{}], slots=['무기','갑옷','장갑','신발'];
 const gear=[[[0,0,0],[75.22,0,10.03],[277.14,0,36.96],[1134.36,0,151.25]],[[0,0,0],[0,2632.5,5.02],[0,9699.88,18.48],[0,39702.47,113.44]],[[0,0,0],[50.15,1053,0],[184.76,3879.96,0],[756.24,15880.99,0]],[[0,0,0],[0,1579.5,10.03],[0,5819.93,36.96],[0,23821.49,189.06]]];
-function config(s,i){return configs[s][i]??={level:150,skill:[30,30,30],gear:[0,0,0,0],stats:[0,0,0]}}
+function config(s,i){return configs[s][i]??={level:Math.min(150,lab.castles[s]*5),skill:[30,30,30],gear:[0,0,0,0],stats:[0,0,0]}}
 function val(x,slot,k=0){let sk=DATA[x.i]?.sk[slot-1],c=x.cfg;if(!sk||c.level<sk.unlock)return 0;let q=sk.params[k];return q?q[0]+(c.skill[slot-1]-1)*q[1]:0}
-function unit(i,p,s,b){let cfg=battleConfig(s,i,p),x={i,p,s,cfg},g=cfg.gear,stats=[atk[i],hp[i],def[i]].map((n,k)=>(cfg.stats[k]?(cfg.stats[k]*(cfg.level>=31?1:1.2)):n*1000*cfg.level/150)+g.reduce((sum,r,j)=>sum+(j===0&&r===3?weapon(cfg)[[0,-1,1][k]]||0:gear[j][r][k]*(standard&&j>0?1+loadout[Number(p>=2)][j]/20:1)),0));let special=cfg.level>=31,adj=special?1:1/1.2;
+function unit(i,p,s,b){let cfg=battleConfig(s,i,p),x={i,p,s,cfg},g=cfg.gear,stats=[atk[i],hp[i],def[i]].map((n,k)=>(cfg.stats[k]?(cfg.stats[k]*(cfg.level>=31?1:1.2)):n*1000*cfg.level/150)+g.reduce((sum,r,j)=>sum+(j===0&&r===3?weapon(cfg)[[0,-1,1][k]]||0:gear[j][r][k]*(j>0?1+(standard?loadout[Number(p>=2)][j]:(cfg.armourLevels?.[j]||0))/20:1)),0));let special=cfg.level>=31,adj=special?1:1/1.2;
 let [a,h,d]=stats.map((n,k)=>n/1000*b*adj*(1+[(g[0]==3?weapon(cfg)[2]/100:0)+.015*(g[2]==3),.05*(g[1]==3),.05*(g[3]==3)][k]));let period=(i==3?12:10)/(1+(special?.1:0)+(i==3?val(x,3):0));return {...x,a,h,d,m:h,period,act:cfg.level>=5?period:Infinity,auto:cd[i],buff:0,weak:0,slow:0,vul:0,shred:0,stack:0,sh:0,pending:0,next:0,counter:-1,dmg:0,taken:0,blocked:0,casts:0}}
 function autoCoef(x){return x.i==15?1:Math.max(val(x,1,0),val(x,1,1))}
 function actCoef(x){return x.i==15?2.5:val(x,2,[2,7,9,12,14].includes(x.i)?1:0)}
 function simulate(ids,seed,record,wide=false,seconds=120){let rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),pick=a=>a[Math.floor(rand()*a.length)],log=[],teams=ids.map((row,s)=>row.map((i,p)=>{return unit(i,p,s,1+bonus(row)/100)})),all=teams.flat(),t=0;
 let live=s=>teams[s].filter(z=>z.h>0),hero=(s,i)=>teams[s].find(z=>z.i==i&&z.h>0),on=(s,i)=>(hero(s,i)?.buff||0)>t,fmt=x=>Math.round(x*1000).toLocaleString('ko'),note=(x,msg)=>{/* Structured events below use the same clock as damage. */};
 function hit(x,y,c,ret=false,queue=null,kind=1){if(!y||y.h<=0||x.h<=0)return 0;let i=x.i,s=x.s,j=y.i,v=y.s,tac=!ret&&[1,3,9,10,12,14].includes(i),dealer=[1,2,5,7,9,10,12,14].includes(i),prot=1;const effect=(side,id,slot,k=0)=>hero(side,id)?val(hero(side,id),slot,k):0;function guard(b,r){if(b)prot*=1-r}guard([0,8,13].includes(j),val(y,3));guard(y.p<2&&hero(v,11),effect(v,11,3));guard(y.p<2&&hero(v,4),effect(v,4,3));guard(y.p<2&&hero(v,4)&&tac,effect(v,4,3,1));guard(y.p<2&&hero(v,6),effect(v,6,3)*(on(v,6)&&f[j]==1?2:1));guard(on(v,4),effect(v,4,2));guard(on(v,4)&&f[j]==2&&tac,.15);guard(on(v,11)&&(wide||y.p<2)&&!tac,effect(v,11,2));
-let raw=x.a*c*(1+.12*x.stack)*(on(s,3)?1+effect(s,3,2):1)*(x.weak>t?1-x.weaken:1)*(dealer?1+val(x,3):i==15?1.15:1)*(on(v,0)?1-effect(v,0,2,1):1)*(f[i]<3&&f[j]<3&&(f[i]-f[j]+3)%3==1?.8:1)*(rand()<((dealer&&i!=2?val(x,3,1):0)+(on(s,3)?.1:0)+(x.cfg.gear[0]==3?weapon(x.cfg)[3]/100:0))?1.5:1)*3/(3+y.d*(on(v,13)?1+effect(v,13,2):1)*(y.shred>t?1-.05*y.sh:1))*prot*(1-.005*y.cfg.gear.slice(1).filter(n=>n==3).length)*(y.vul>t?1.12:1);let defenseFactor=3/(3+y.d*(on(v,13)?1+effect(v,13,2):1)*(y.shred>t?1-.05*y.sh:1))*prot*(1-.005*y.cfg.gear.slice(1).filter(n=>n==3).length);y.blocked+=raw*(1/defenseFactor-1);let actual=Math.min(y.h,raw);y.taken+=actual;y.h-=actual;x.dmg+=actual;if(record)log.push({t,s:x.s,i:x.i,j:y.i,k:ret?2:kind,d:actual*1000,h:y.h*1000,c});if(!y.h)note(y,'전투 이탈');if(!ret&&y.h>0&&y.p<2&&on(v,6)&&t-y.counter>=1){y.counter=t;if(queue)queue.push(y);else hit(y,x,autoCoef(y)*.75,true)}return actual}
+let raw=x.a*c*(x.cfg.gear[0]===3&&stage(x.cfg)===25?1+lab.mr/100:1)*(1+.12*x.stack)*(on(s,3)?1+effect(s,3,2):1)*(x.weak>t?1-x.weaken:1)*(dealer?1+val(x,3):i==15?1.15:1)*(on(v,0)?1-effect(v,0,2,1):1)*(f[i]<3&&f[j]<3&&(f[i]-f[j]+3)%3==1?.8:1)*(rand()<((dealer&&i!=2?val(x,3,1):0)+(on(s,3)?.1:0)+(x.cfg.gear[0]==3?weapon(x.cfg)[3]/100:0))?1.5:1)*3/(3+y.d*(on(v,13)?1+effect(v,13,2):1)*(y.shred>t?1-.05*y.sh:1))*prot*(1-.005*y.cfg.gear.slice(1).filter(n=>n==3).length)*(y.vul>t?1.12:1);let defenseFactor=3/(3+y.d*(on(v,13)?1+effect(v,13,2):1)*(y.shred>t?1-.05*y.sh:1))*prot*(1-.005*y.cfg.gear.slice(1).filter(n=>n==3).length);y.blocked+=raw*(1/defenseFactor-1);let actual=Math.min(y.h,raw);y.taken+=actual;y.h-=actual;x.dmg+=actual;if(record)log.push({t,s:x.s,i:x.i,j:y.i,k:ret?2:kind,d:actual*1000,h:y.h*1000,c});if(!y.h)note(y,'전투 이탈');if(!ret&&y.h>0&&y.p<2&&on(v,6)&&t-y.counter>=1){y.counter=t;if(queue)queue.push(y);else hit(y,x,autoCoef(y)*.75,true)}return actual}
 let previousHP=all.map(z=>z.h);for(let tick=1;tick<=seconds*10;tick++){t=tick/10;let order=all.slice();for(let k=9;k>0;k--){let j=Math.floor(rand()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
 for(let x of order){if(x.h<=0)continue;let i=x.i,v=1-x.s,l=live(v);if(!l.length)continue;
 if(t>=x.act){x.act+=x.period;x.casts++;if(record){
@@ -88,7 +88,7 @@ function formation(){
  const menu=filters.map(k=>'<option value="'+k+'" '+(k===factionFilter?'selected':'')+'>'+(k<0?B(0):T(29+k))+'</option>').join('');
  return '<div class="formationLayout"><aside class="heroRail"><strong>'+T(42)+'</strong><select aria-label="'+B(0)+'" onchange="factionFilter=+this.value;render();document.getElementsByClassName(&quot;roster&quot;)[0].scrollTop=0">'+menu+'</select><div class="roster">'+cards+'</div></aside><div class="warboard">'+badges[0]+fieldRank(1,[2,3,4])+fieldRank(1,[0,1])+'<div class="divide">⚔</div>'+fieldRank(0,[0,1])+fieldRank(0,[2,3,4])+badges[1]+'</div></div><div class="tray"><small>'+B(2)+'</small><div class="pick"><strong>'+T(s+1)+' · '+T(activePos<2?3:4)+' '+(activePos<2?activePos+1:activePos-1)+'</strong>'+(id<0?'':'<button onclick="edit('+s+','+id+')">'+T(5)+'</button><button onclick="placeHero(-1)">'+B(1)+'</button>')+'</div></div>'
 }
-let standard=true,shortlist=[],rankStamp='';
+const lab={mr:0,castles:[30,30]};let standard=true,shortlist=[],rankStamp='';
 const loadout=[[10,40,10,40],[40,20,40,20]];
 const counterText=[
  '포지션 고정 세팅|상대 맞춤 조합 찾기|아군에 적용|후보 탐색|시간 만료|균등 비교 · 스킬 Lv.1 · UR 일반 강화. 갑옷·장갑·신발의 강화 성장량은 무기 성장률을 사용한 추정값입니다.|43,680개 전·후열 배치를 예비 평가하고, 선별한 후보를 모의전으로 비교합니다. 최종 10팀은 각 32회 대전하며 승수 → 시간 만료 횟수 → 잔여 체력 차이 순으로 정렬합니다.',
@@ -100,7 +100,9 @@ const counterText=[
  'تجهیزات بر اساس ردیف|یافتن ترکیب مقابله|اعمال|غربال نامزدها|پایان زمان|مهارت سطح ۱ و تجهیزات UR. رشد سایر تجهیزات بر اساس شمشیر تخمین زده شده است.|۳۲ نبرد شبیه‌سازی برای هر فینالیست.'
 ].map(x=>x.split('|'));
 const C=k=>counterText[locales.indexOf(language)][k];
+let previewBlade=null;
 function battleConfig(side,id,pos){
+ if(previewBlade&&side===previewBlade.side&&id===previewBlade.id)return previewBlade.value;
  const base=config(side,id);
  if(!standard)return base;
  return {...base,gear:[3,3,3,3],skill:[1,1,1],rank:loadout[Number(pos>=2)][0],goldSteps:0,redSteps:0,weaponRanks:null};
@@ -124,7 +126,7 @@ function odds(w,n){
  return D(1)+' '+percent(p)+' ('+w+'/'+n+') · '+D(3)+' '+percent(center-radius)+'–'+percent(center+radius)
 }
 function battleSeed(n){let x=((randomSeed>>>0)+n)>>>0;x=Math.imul(x^(x>>>16),0x85ebca6b);x=Math.imul(x^(x>>>13),0xc2b2ae35);return (x^(x>>>16))>>>0}
-function counterStamp(){return JSON.stringify([rows[1],decisive,seconds,randomSeed,standard,configs.map((_,s)=>names.map((_,id)=>config(s,id).level))])}
+function counterStamp(){return JSON.stringify([lab.mr,configs,rows[1],decisive,seconds,randomSeed,standard,configs.map((_,s)=>names.map((_,id)=>config(s,id).level))])}
 function setStandard(on){standard=on;result=null;shortlist=[];render()}
 function counterPanel(){
  const inputs='<label><input style="width:auto" type="checkbox" '+(standard?'checked':'')+' onchange="setStandard(this.checked)"> '+C(0)+'</label>';
@@ -174,7 +176,7 @@ async function findCounters(){
  shortlist=finals.sort(byResult).slice(0,3);rankStamp=counterStamp();render()
  }catch(error){status.textContent=error.message}finally{working=false;main.inert=false;$('lang').disabled=false}
 }
-function render(){const scroll=document.querySelector(".roster")?.scrollTop||0;document.documentElement.lang=language;document.documentElement.dir=['ar','fa'].includes(language)?'rtl':'ltr';$('title').textContent=T(0);$('warning').textContent=T(24);$('main').innerHTML=formation()+ '<section><label><input style="width:auto" type="checkbox" '+(decisive?'checked':'')+' onchange="decisive=this.checked;result=null;shortlist=[];render()"> '+D(0)+'</label></section>'+counterPanel()+'<section><details class="warsettings"><summary>'+T(27)+' · '+T(13)+'</summary>'+rows.map((r,s)=>'<label>'+T(1+s)+' <select onchange="rows['+s+']=presets[this.value].slice();result=null;render()"><option selected disabled>'+T(27)+'</option>'+presets.map((_,j)=>'<option value="'+j+'">'+T(28+j)+'</option>').join('')+'</select></label>').join('')+'<label>'+T(13)+' <input '+(decisive?'disabled':'')+' type=number min=1 max=120 value="'+seconds+'" onchange="seconds=this.value=Math.min(120,Math.max(1,Math.round(+this.value)));result=null;render()"></label><label>'+T(41)+' <input type=number value="'+randomSeed+'" onchange="randomSeed=+this.value;result=null;render()"></label></details><div class="actions"><button onclick="battle(1)">'+B(4)+'</button><button onclick="battle(100)">'+T(15)+'</button><button onclick="battle(1000)">'+D(1)+' ×1,000</button></div></section><div id="output" aria-live="polite"></div>';document.querySelector('.roster').scrollTop=scroll;showResult()}
+function render(){if(typeof updateLab==='function') updateLab();const scroll=document.querySelector(".roster")?.scrollTop||0;document.documentElement.lang=language;document.documentElement.dir=['ar','fa'].includes(language)?'rtl':'ltr';$('title').textContent=T(0);$('warning').textContent=T(24);$('main').innerHTML=formation()+ '<section><label><input style="width:auto" type="checkbox" '+(decisive?'checked':'')+' onchange="decisive=this.checked;result=null;shortlist=[];render()"> '+D(0)+'</label></section>'+counterPanel()+'<section><details class="warsettings"><summary>'+T(27)+' · '+T(13)+'</summary>'+rows.map((r,s)=>'<label>'+T(1+s)+' <select onchange="rows['+s+']=presets[this.value].slice();result=null;render()"><option selected disabled>'+T(27)+'</option>'+presets.map((_,j)=>'<option value="'+j+'">'+T(28+j)+'</option>').join('')+'</select></label>').join('')+'<label>'+T(13)+' <input '+(decisive?'disabled':'')+' type=number min=1 max=120 value="'+seconds+'" onchange="seconds=this.value=Math.min(120,Math.max(1,Math.round(+this.value)));result=null;render()"></label><label>'+T(41)+' <input type=number value="'+randomSeed+'" onchange="randomSeed=+this.value;result=null;render()"></label></details><div class="actions"><button onclick="battle(1)">'+B(4)+'</button><button onclick="battle(100)">'+T(15)+'</button><button onclick="battle(1000)">'+D(1)+' ×1,000</button></div></section><div id="output" aria-live="polite"></div>';document.querySelector('.roster').scrollTop=scroll;showResult()}
 let editorTab=0,selectedSlot=0,selectedSkill=-1;
 const equipmentIcons=['⚔','🛡','✊','🥾'],skillIcons=['⚔','✦','◆','♛'];
 function edit(s,i){current=[s,i];editorTab=0;forgeTab=stage(config(s,i))>20?2:stage(config(s,i))>0?1:0;selectedSlot=0;selectedSkill=-1;draw();$('panel').showModal()}
@@ -211,6 +213,9 @@ function describeSkill(i,j,c){
  if(i===10||i===12)return w[7]+' ×3 · '+hit+(i===12?' · '+w[10]+' −25% / 8 s':'');
  return hit+' × '+({5:20,7:3,9:16}[i])+' '+w[6]+(i===5?' · DEF −5% ×5':i===7?' · ATK +12% ×5':'');
 }
+function setArmour(v){
+ const c=config(...current);c.armourLevels??=[0,0,0,0];c.armourLevels[selectedSlot]=Math.max(0,Math.min(40,Math.round(+v)));result=null;shortlist=[];draw();
+}
 function draw(){
  const [side,i]=current,pos=rows[side].indexOf(i),c=battleConfig(side,i,pos),slot=selectedSlot,tiers=[T(12),'SR','SSR','UR'],rims=['#99a7ae','#7baec9','#bc97e2','#f2c069'];
  const gearTitle=['장비','Equipment','Équipement','Ausrüstung','Ekipman','العتاد','تجهیزات'][locales.indexOf(language)];
@@ -222,12 +227,13 @@ function draw(){
  const locked=c.level<v.unlock;
  return '<div class="skillLine"><div><strong>'+v.name+'</strong><small>'+T(35+j)+' · '+(locked?'🔒 Lv.'+v.unlock+' · '+describeSkill(i,j,{...c,level:v.unlock}):describeSkill(i,j,c))+'</small></div>'+(j<3?'<select aria-label="'+v.name+'" onchange="change(2,'+j+',this)" '+(locked||standard?'disabled':'')+'>'+Array.from({length:30},(_,k)=>'<option value="'+(k+1)+'" '+(k+1===c.skill[j]?'selected':'')+'>Lv.'+(k+1)+'</option>').join('')+'</select>':'<b>✦</b>')+'</div>'
  }).join('')||'<div class="skillLine"><div><strong>'+T(35)+'</strong><small>'+T(3)+' ×2 · 100% ATK</small></div></div><div class="skillLine"><div><strong>'+T(36)+'</strong><small>'+effectWords[locales.indexOf(language)][1]+' · 250% ATK · '+effectWords[locales.indexOf(language)][2]+' +12% / 5 s</small></div></div><small>'+T(39)+'</small>';
+ const extra=slot>0&&c.gear[slot]===3?'<label>UR Lv. <input type="number" min="0" max="40" value="'+(c.armourLevels?.[slot]||0)+'" onchange="setArmour(this.value)"> · '+(language==='ko'?'추정':'Model')+'</label>':'';
  const slotPicker='<select aria-label="'+gearTitle+'" onchange="selectedSlot=+this.value;draw()">'+slots.map((_,k)=>'<option value="'+k+'" '+(slot===k?'selected':'')+'>'+T(8+k)+'</option>').join('')+'</select>';
  const rarity='<select aria-label="'+T(8+slot)+'" onchange="change(1,'+slot+',this)">'+tiers.map((t,k)=>'<option value="'+k+'" '+(c.gear[slot]===k?'selected':'')+'>'+t+'</option>').join('')+'</select>';
- $('panel').innerHTML='<div class="banner">'+portrait+'<h2>'+N(i)+'</h2><label>Lv. <input aria-label="'+T(6)+'" type="number" min="1" max="150" value="'+c.level+'" onchange="change(0,0,this)"></label><button class="exit" aria-label="'+T(22)+'" onclick="panel.close();render()">×</button></div><div class="sheet">'+nav+(editorTab===1?skills:standard?'<div>'+loadout[Number(pos>=2)].map((v,k)=>'<p>'+T(8+k)+' · UR Lv.'+v+'</p>').join('')+'</div>':'<div class="quickSlots">'+slotPicker+rarity+'</div>'+(slot===0&&c.gear[0]===3?weaponEditor(c):''))+'</div>'
+ $('panel').innerHTML='<div class="banner">'+portrait+'<h2>'+N(i)+'</h2><label>Lv. <input aria-label="'+T(6)+'" type="number" min="1" max="'+lab.castles[side]*5+'" value="'+c.level+'" onchange="change(0,0,this)"></label><button class="exit" aria-label="'+T(22)+'" onclick="panel.close();render()">×</button></div><div class="sheet">'+nav+(editorTab===1?skills:standard?'<div>'+loadout[Number(pos>=2)].map((v,k)=>'<p>'+T(8+k)+' · UR Lv.'+v+'</p>').join('')+'</div>':'<div class="quickSlots">'+slotPicker+rarity+'</div>'+extra+(slot===0&&c.gear[0]===3?weaponEditor(c):''))+'</div>'
 
 }
-function change(type,j,el){let c=config(...current),v=Math.round(+el.value);if(type==0)c.level=Math.max(1,Math.min(150,v));if(type==1)c.gear[j]=v;if(type==2)c.skill[j]=Math.max(1,Math.min(30,v));result=null;draw()}
+function change(type,j,el){let c=config(...current),v=Math.round(+el.value);if(type==0)c.level=Math.max(1,Math.min(lab.castles[current[0]]*5,v));if(type==1){c.gear[j]=v;if(c.armourLevels)c.armourLevels[j]=0}if(type==2)c.skill[j]=Math.max(1,Math.min(30,v));result=null;draw()}
 
 const extra=[
 '전투 기록 · 첫 전투|UR 강화 단계|장비창에 표시된 무기 총수치를 입력하세요.|공격력|방어력|공격력 %|치명타 확률 %|반격|미입력|모의전 측정값',
@@ -280,20 +286,20 @@ const forgeTerms=[
 ];
 function showForge(tab){forgeTab=tab;draw()}
 function setForge(v){
- const c=config(...current),max=forgeTab===0?40:20;
+ const c=config(...current),max=[40,20,5][forgeTab];
  v=Math.max(0,Math.min(max,Math.round(v)));
- if(forgeTab===0)c.rank=v;
- if(forgeTab===1&&c.rank===40)c.goldSteps=v;
+ if(forgeTab===0){c.rank=v;if(v<40)c.goldSteps=c.redSteps=0}
+ if(forgeTab===1&&c.rank===40){c.goldSteps=v;if(v<20)c.redSteps=0}
  if(forgeTab===2&&c.rank===40&&c.goldSteps===20)c.redSteps=v;
  result=null;draw()
 }
 function weaponEditor(c){
- const w=forgeTerms[locales.indexOf(language)],tab=forgeTab,rank=c.rank||0,max=tab?20:40;
+ const w=forgeTerms[locales.indexOf(language)],tab=forgeTab,rank=c.rank||0,max=[40,20,5][tab];
  const v=[rank,c.goldSteps||0,c.redSteps||0][tab],locked=tab>0&&rank<40||tab===2&&c.goldSteps!==20;
- const tabs=w.slice(0,3).map((label,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="showForge('+j+')">'+label+'</button>').join('');
- const gems=Array.from({length:5},(_,i)=>'<span class="'+(i<Math.floor(v/4)?'lit':'')+'">⬢</span>').join('');
- const progress=tab?'<div class="forgeTrack gems">'+gems+'</div><div class="pips" aria-hidden="true">'+Array.from({length:4},(_,i)=>'<i class="'+(v===20||i<v%4?'on':'')+'"></i>').join('')+'</div>':'';
- const title=locked?'🔒 '+(tab===1?'Lv.40':w[1]+' 5/5'):tab?Math.floor(v/4)+'/5 ◆'+(v===20?'':' · '+v%4+'/4'):'Lv.'+v;
+ const tabs=[w[0],w[1]+' 1–4★','MR 5★'].map((label,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="showForge('+j+')">'+label+'</button>').join('');
+ const n=stage(c);
+ const progress=tab?'<progress style="width:100%;accent-color:#fac257" max="25" value="'+n+'"></progress>':'';
+ const title=locked?'🔒 '+(tab===1?'Lv.40':'4★'):tab?(n===25?'MR · Dragonslayer':Math.floor(n/5)+'★ · '+n%5+'/5'):'Lv.'+v;
  const measured=stage(c)===13||stage(c)===14;
  const interpolation=['Lv.1–39 기본 능력치는 Lv.0과 40 사이의 선형 추정값입니다.','Lv.1–39 base stats are linearly estimated.','Niv.1–39 : estimation linéaire.','Stufe 1–39: linear geschätzte Grundwerte.','Sv.1–39 temel değerleri doğrusal tahmindir.','تقدير خطي للقيم الأساسية للمستويات 1–39.','آمار پایه سطح ۱ تا ۳۹ با درون‌یابی خطی تخمین زده شده است.'];
  const messages=[
@@ -347,5 +353,5 @@ function frame(time){
  $('action').textContent=(last?N(last.i)+' · '+(DATA[last.i]?.sk[last.k===0||last.k===2?0:1]?.name||T(last.k===0?35:36))+(last.j===undefined?' · '+(last.effect||T(21)):' → '+N(last.j)+' −'+L(last.d)):'')+(stamp?' ｜ '+stamp:'')
 }
 async function battle(n){if(working)return;if(rows.some(row=>row.includes(-1))){alert(B(3));return}for(const [side,row] of rows.entries()){for(const id of row){const c=battleConfig(side,id,row.indexOf(id));if(c.gear[0]===3&&c.rank&&baseWeapon.some((_,j)=>!Number.isFinite(weapon(c)[j]))){edit(side,id);alert(E(2));return}}}if(rows.some(r=>new Set(r).size!=5)){alert(T(23));return}working=true;result=null;let first,events=[],w=[0,0,0],stats=Array.from({length:10},()=>[0,0,0,0,0]);const controls=[...document.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled)')];controls.forEach(e=>e.disabled=true);try{for(let k=0;k<n;k++){if(k%10==0){$('output').textContent=(k+1)+' / '+n;await new Promise(r=>setTimeout(r,0))}let r=simulate(rows,battleSeed(k),k===0,false,duration());if(!k){events=r.log;first={w:r.w,t:r.t,max:r.all.map(x=>x.m*1000)}}w[r.w]++;r.all.forEach((z,j)=>[z.dmg*1000,z.taken*1000,z.blocked*1000,z.casts,100*z.h/z.m].forEach((v,t)=>stats[j][t]+=v/n))}result={w,stats,n,events,first};showResult()}catch(error){$('output').textContent=error.message}finally{working=false;controls.forEach(e=>e.disabled=false)}}
-function showResult(){if(!result)return;let {w,stats,n}=result;$('output').innerHTML='<section><h2>'+T(1)+' · '+odds(w[0],n)+'</h2><p>'+T(16)+' '+w[0]+' · '+D(2)+' '+w[1]+(decisive?'':' · '+C(4)+' '+w[2])+'</p></section>'+arena()+'<section><h2>'+(decisive?D(0):T(13)+' '+seconds)+'</h2><b>'+T(1)+' '+T(16)+' '+w[0]+' · '+T(2)+' '+T(16)+' '+w[1]+' · '+T(17)+' '+w[2]+'</b><p>'+T(34)+' · n='+n+'</p>'+rows.map((r,s)=>'<h3>'+T(s+1)+'</h3><div class="scroll"><table><tr>'+[42,18,19,20,21,33].map(k=>'<th>'+T(k)+'</th>').join('')+'</tr>'+r.map((id,p)=>'<tr><td>'+N(id)+'</td>'+stats[5*s+p].map((v,k)=>'<td>'+ (k==3?v.toLocaleString(language,{maximumFractionDigits:1}):L(v))+(k==4?'%':'')+'</td>').join('')+'</tr>').join('')+'</table></div>').join('')+'<small>'+T(25)+'</small></section>'+analytics();frame(result.first.t)}render()
-</script></html>
+function showResult(){if(!result)return;let {w,stats,n}=result;$('output').innerHTML='<section><h2>'+T(1)+' · '+odds(w[0],n)+'</h2><p>'+T(16)+' '+w[0]+' · '+D(2)+' '+w[1]+(decisive?'':' · '+C(4)+' '+w[2])+'</p></section>'+arena()+'<section><h2>'+(decisive?D(0):T(13)+' '+seconds)+'</h2><b>'+T(1)+' '+T(16)+' '+w[0]+' · '+T(2)+' '+T(16)+' '+w[1]+' · '+T(17)+' '+w[2]+'</b><p>'+T(34)+' · n='+n+'</p>'+rows.map((r,s)=>'<h3>'+T(s+1)+'</h3><div class="scroll"><table><tr>'+[42,18,19,20,21,33].map(k=>'<th>'+T(k)+'</th>').join('')+'</tr>'+r.map((id,p)=>'<tr><td>'+N(id)+'</td>'+stats[5*s+p].map((v,k)=>'<td>'+ (k==3?v.toLocaleString(language,{maximumFractionDigits:1}):L(v))+(k==4?'%':'')+'</td>').join('')+'</tr>').join('')+'</table></div>').join('')+'<small>'+T(25)+'</small></section>'+analytics();frame(result.first.t)}
+</script><script src="growth.js"></script><script>render()</script></html>
