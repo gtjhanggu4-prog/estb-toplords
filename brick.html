@@ -1,4 +1,4 @@
-<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ESTB · Guild Arena</title><style>*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:18px;background:#101e28;color:#f8f4df;font:16px/1.45 system-ui}header,section,article{padding:14px;background:#203744;border:1px solid #6d705a;border-radius:12px;margin:9px 0}header{border-top:4px solid #ffcf75}h1,h2{margin:6px 0;color:#ffda91}button,select,input{font:inherit;border-radius:7px;padding:9px;max-width:100%;border:1px solid #73837b}button{background:#ffda92;color:#192836;cursor:pointer}input{width:84px}.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:grid;grid-template-columns:38px 1fr auto;gap:6px;align-items:center;margin:7px 0}.row img{width:38px;height:42px;object-fit:cover;border-radius:5px}.row select{width:100%}label{display:inline-block;margin:5px}small{color:#d1dfda}dialog{width:min(550px,96vw);max-height:90dvh;background:#203744;color:white;border:1px solid gold;border-radius:12px}dialog::backdrop{background:#000b}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:7px;border-bottom:1px solid #52656a}th{color:#ffda91}.actions{display:flex;gap:8px;flex-wrap:wrap}a{color:#ffda91}@media(max-width:680px){.teams{grid-template-columns:1fr}body{padding:9px}.teams section{margin:3px 0}}</style><style>#panel{box-sizing:border-box;width:min(620px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;padding:0;color:#f4eddd;border:1px solid #af8952;border-radius:18px;background:linear-gradient(145deg,#25313b,#101b22 60%);box-shadow:0 24px 80px #0009;color-scheme:dark}
+<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ESTB · Guild Arena</title><style>*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:18px;background:#101e28;color:#f8f4df;font:16px/1.45 system-ui}header,section,article{padding:14px;background:#203744;border:1px solid #6d705a;border-radius:12px;margin:9px 0}header{border-top:4px solid #ffcf75}h1,h2{margin:6px 0;color:#ffda91}button,select,input{font:inherit;border-radius:7px;padding:9px;max-width:100%;border:1px solid #73837b}button{background:#ffda92;color:#192836;cursor:pointer}input{width:84px}.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:grid;grid-template-columns:38px 1fr auto;gap:6px;align-items:center;margin:7px 0}.row img{width:38px;height:42px;object-fit:cover;border-radius:5px}.row select{width:100%}label{display:inline-block;margin:5px}small{color:#d1dfda}dialog{width:min(550px,96vw);max-height:90dvh;background:#203744;color:white;border:1px solid gold;border-radius:12px}dialog::backdrop{background:#000b}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:7px;border-bottom:1px solid #52656a}th{color:#ffda91}.actions{display:flex;gap:8px;flex-wrap:wrap}a{color:#ffda91}@media(max-width:680px){.teams{grid-template-columns:1fr}body{padding:9px}.teams section{margin:3px 0}}</style><style>#panel{box-sizing:border-box;width:min(620px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;padding:0;color:#f4eddd;border:1px solid #af8952;border-radius:18px;background:linear-gradient(145deg,#25313b,#101b22 60%);box-shadow:0 24px 80px #0009;color-scheme:dark}
 #panel::backdrop{background:#071015c9}
 #panel .sheet{padding:18px;display:grid;gap:14px}
 #panel .banner{position:relative;display:flex;align-items:center;gap:16px;padding:18px;padding-inline-end:44px;border-bottom:2px solid #bd965c;background:repeating-linear-gradient(120deg,transparent 0 18px,#eacc8209 19px 20px),radial-gradient(ellipse at 0% 100%,#605139,#243746 75%);border-radius:17px 17px 0 0}
@@ -1873,7 +1873,7 @@ function strategy(){
  Q('goHQ').onclick=()=>{if(playing){halt();return}if(Math.abs(t-phase*STEP-4.6)<.01)t=phase*STEP;start()};Q('fasterHQ').onclick=()=>{speed=speed===1?2:speed===2?.5:1;Q('fasterHQ').textContent=speed+'×'};
  paint()
 }
-function world(host,M,sites,units,send){
+function world(host,M,sites,units,grid,overlay){
  const T=window.THREE,V=T.Vector3,scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,1400);
  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
  const gpu=new T.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'default',stencil:false}),cv=gpu.domElement;
@@ -2021,7 +2021,7 @@ function world(host,M,sites,units,send){
  else if(j===2){keep(x,z,9,15,0x3249a4);obj(4,0x2983b0,x,20,z,8);obj(1,gold,x,24,z,7,1,7)}
  else{for(let k of [-1,1])for(let l of [-1,1])beam(log,x+8*k,2,z+8*l,x+5*k,19,z+5*l,2);obj(0,0xb66d32,x,18,z,17,3,17);obj(2,0x28617d,x,25,z,13,11,13,0,.38)}
  });
- const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(5,5);map.offset.set(-2,-2);map.anisotropy=Math.min(4,gpu.capabilities.getMaxAnisotropy());
+ctx.save();ctx.translate(-210,-170);grid(ctx);ctx.restore(); const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(5,5);map.offset.set(-2,-2);map.anisotropy=Math.min(4,gpu.capabilities.getMaxAnisotropy());
  const ground=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshLambertMaterial({map}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
  pack(data,scene);
  const team=[0x1271f9,0x0b9a96,0x784fda,0xe0403c],vector=new V();
@@ -2069,7 +2069,7 @@ function world(host,M,sites,units,send){
  }}
  squad.forEach(({el,c,line},j)=>{
  const u=units[j],[x,z]=locations[j],[gx,gz]=coord(sites[u.target].p),fighting=u.foe!=null&&units[u.foe].hp>0;
- el.hidden=u.hp<=0;line.visible=u.moving&&u.hp>0;
+ el.hidden=u.hp<=0;line.visible=false;
  if(el.hidden)return;
  if(line.visible){let pos=line.geometry.attributes.position;pos.setXYZ(0,x,1,z);pos.setXYZ(1,gx,1,gz);pos.needsUpdate=true;let attr=line.geometry.attributes.lineDistance;
  if(!attr)line.computeLineDistances();else{attr.setX(0,-time*9);attr.setX(1,Math.hypot(gx-x,gz-z)-time*9);attr.needsUpdate=true}}
@@ -2134,7 +2134,7 @@ function world(host,M,sites,units,send){
  function direct(t){
  const gap=t-last;last=t;
  if(t===0||t>=60||gap<0||gap>1.01){
- shot=null;ready=t+.85;flash=-9;seen=sites.map(s=>s.owner)
+ shot=null;ready=t+2.35;flash=-9;seen=sites.map(s=>s.owner)
  }
  let top=-1,best=0;
  const hot=sites.map((s,i)=>{
@@ -2149,7 +2149,9 @@ function world(host,M,sites,units,send){
  }
  return {fight,taking,captured,troops}
  });
- if(!shot&&top>=0&&t>=ready&&t<57.4)shot={id:top,start:t,end:Math.min(58.7,t+6.6)};
+ const cuts=M?[0,20,40,50,60]:[0,15,30,45,60],cut=cuts.find(n=>n>t)||60,age6=t-(cuts.filter(n=>n<=t).at(-1)||0);
+ if(age6<2.3)shot=null;
+ if(!shot&&top>=0&&t>=ready&&age6>=2.3&&cut-t>3.4)shot={id:top,start:t,end:Math.min(cut-1.1,t+6.6)};
  let f=0,x=0,z=0,turn=0,kind='';
  if(shot){
  const i=shot.id,h=hot[i],age=t-shot.start;
@@ -2175,12 +2177,13 @@ function world(host,M,sites,units,send){
  }
  }
  camera();
+ const arrows6=overlay(host,p=>{vector.set(p[0]-210,1,p[1]-170).project(cam);return [(1+vector.x)*w/2,(1-vector.y)*h/2]});
  function draw(time,sel){
  optimize();
  if(w!==host.clientWidth||h!==host.clientHeight)camera();
  animate(time,sel);rings.forEach(({o,el,x,z,radius},i)=>{let s=sites[i],c=s.lock?'#565e68':s.brawl?'#d77700':s.owner===1?'#006ac9':s.owner===-1?'#c6312a':'#25394b';flags[i][0].visible=flags[i][1].visible=!!s.owner;flags[i][1].material.color.set(c);flags[i][1].rotation.y=Math.sin(time*5)*.4;if(el.dataset.status!==c){el.dataset.status=c;el.style.background=c;el.textContent=(s.lock?'◷ ':s.brawl?'⚔ ':'')+s.name}
  o.material.color.set(s.owner||s.brawl?c:0xffffff);o.geometry.setDrawRange(0,3*Math.max(2,Math.floor(128*(Math.abs(s.bar)||1))));put(el,x,0,z+radius+6)});
- gpu.render(scene,cam)
+ gpu.render(scene,cam);arrows6(w,h,time,zoom<1.06)
  }
  return {draw,adjust,dispose(){map.dispose();board.width=board.height=1;scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()});gpu.dispose();gpu.forceContextLoss()}}
 }
@@ -2211,29 +2214,108 @@ function game(){
  const captions=arr('⚔ 교전 중/⚑ 점령 중/★ 점령 완료/◆ 방어 중|⚔ Skirmish/⚑ Capturing/★ Captured/◆ Holding|⚔ Kampf/⚑ Einnahme/★ Erobert/◆ Halten|⚔ اشتباك/⚑ سيطرة جارية/★ تمت السيطرة/◆ دفاع|⚔ نبرد/⚑ در حال تصرف/★ تصرف شد/◆ دفاع');
  const goals=M?arr('제련 점수 누적/국지적 수적 우위/후반 금광 장악/강적과의 손실 최소화|Steady income/Local advantage/Late mine control/Limit losses|Stetige Punkte/Lokal überlegen/Mine im Finale/Verluste senken|نقاط مستمرة/تفوق محلي/حسم المنجم/تقليل الخسائر|امتیاز پیوسته/برتری محلی/کنترل نهایی معدن/کاهش تلفات'):arr('개전 초 주도권 확보/도성 점유 시간 확보/득점과 외곽 방어/상대 주력 분산|Early control/Keep the capital/Score and protect edges/Split their forces|Frühe Kontrolle/Burg halten/Punkte und Flanken/Gegner aufteilen|سيطرة مبكرة/حماية العاصمة/نقاط وحماية الأطراف/تشتيت الخصم|تسلط اولیه/حفظ قلعه/امتیاز و دفاع جانبی/پراکندن دشمن');
  const purpose=tr('목표|Goal|Ziel|الهدف|هدف'),method=tr('전술|Tactic|Taktik|الخطة|روش');
+ const S=Math.sin,C=Math.cos,tau=2*Math.PI;
+ const hexR=14,dx6=hexR*Math.sqrt(3),dz6=hexR*1.5;
+ function hex(c,x,z,r){
+ c.beginPath();for(let n=0;n<6;n++)c.lineTo(x+r*S(n*tau/6),z+r*C(n*tau/6));c.closePath()
+ }
+ function nearest6(p){let y=Math.round((p[1]-170)/dz6),off=(y&1)*.5;return [210+dx6*(Math.round((p[0]-210)/dx6-off)+off),170+dz6*y]}
+ function grid(c){
+ c.save();c.translate(210,170);c.lineWidth=.85;
+ for(let y=-10;y<=10;y++)for(let q=-10;q<=10;q++){
+ let x=dx6*(q+(y&1)*.5),z=dz6*y;
+ if(Math.abs(x)>216||Math.abs(z)>174)continue;
+ hex(c,x,z,hexR-.38);c.fillStyle=(q+y)%2?'#ffffff19':'#3224600d';c.fill();
+ c.strokeStyle=M?'#214e5080':'#35386d68';c.stroke()
+ }c.restore()
+ }
+ function overlay(host,project){
+ const layer=document.createElement('canvas');layer.className='paths6';host.append(layer);
+ const pens=['#075ef2','#008373','#772abe'],a=layer.getContext('2d');
+ return (w,h,t,wide)=>{
+ if(!wide){layer.hidden=true;return}layer.hidden=false;
+ const ratio=Math.min(devicePixelRatio,2);
+ if(layer.width!==Math.round(w*ratio)||layer.height!==Math.round(h*ratio)){layer.width=Math.round(w*ratio);layer.height=Math.round(h*ratio)}
+ a.setTransform(ratio,0,0,ratio,0,0);a.clearRect(0,0,w,h);a.lineJoin=a.lineCap='round';
+ units.slice(0,3).forEach((u,j)=>{
+ if(u.hp<=0)return;
+ const end=destination(u,j),ink=pens[j],route6=[u.p,...(u.path?.length?u.path:bypass(u.p,end))].map(project);
+ a.beginPath();for(let k=0;k<6;k++)a.lineTo(...project([end[0]+14*S(k*tau/6),end[1]+14*C(k*tau/6)]));a.closePath();
+ a.fillStyle=ink+'60';a.fill();a.strokeStyle='#fff';a.lineWidth=4;a.stroke();a.strokeStyle=ink;a.lineWidth=2.2;a.stroke();
+ if(!u.moving)return;
+ let length=0;
+ for(let i=1;i<route6.length;i++)length+=Math.hypot(route6[i][0]-route6[i-1][0],route6[i][1]-route6[i-1][1]);
+ if(length<10)return;
+ a.beginPath();route6.forEach(p=>a.lineTo(...p));a.strokeStyle='#fff';a.lineWidth=6;a.stroke();a.strokeStyle=ink;a.lineWidth=3.6;a.stroke();
+ let left=length*(.48+.35*((t*1.25)%1));
+ for(let i=1;i<route6.length;i++){let [x,y]=route6[i-1],dx=route6[i][0]-x,dy=route6[i][1]-y,l=Math.hypot(dx,dy);
+ if(left>l){left-=l;continue}
+ a.save();a.translate(x+dx*left/l,y+dy*left/l);a.rotate(Math.atan2(dy,dx));a.beginPath();a.moveTo(8,0);a.lineTo(-5,-7);a.lineTo(-3,0);a.lineTo(-5,7);a.closePath();a.lineWidth=2;a.strokeStyle='#fff';a.stroke();a.fillStyle=ink;a.fill();a.restore();break}
+ })
+ }
+ }
+ const phaseTips=(M?[
+ ' ', 
+ '의료 두 곳으로 진입로 확보/두 조가 제련Ⅰ에 모여 수적 우위/제련Ⅱ로 함께 이동해 반격 차단/둘이 금광에 합류해 막판 득점|Secure both camps for access/Double up to take Mill I/Pair at Mill II to stop counters/Join at the mine for late points|Beide Lager öffnen den Weg/Werk I zu zweit sichern/Konter zu zweit an Werk II stoppen/Gemeinsam in der Mine punkten|أمّن المخيمين لفتح الطريق/تفوّق بثنائي في المصهر الأول/صد الهجوم بثنائي عند الثاني/ثنائي في المنجم للنقاط الأخيرة|دو اردوگاه را برای ورود بگیر/با دو گروه ذوب یک را بگیر/با هم ضدحمله ذوب دو را دفع کن/برای امتیاز آخر در معدن جمع شوید',
+ '외곽에서 중앙 진입로 확보/무기와 심판을 잡아 공방 지원/두 부대가 금광에서 점유 유지/무기 거점으로 금광 수비 지원|Secure lanes on the edges/Forge and tower support combat/Two squads hold the mine/Use the forge to defend the mine|Zugänge außen sichern/Schmiede und Turm stärken den Kampf/Mine zu zweit halten/Schmiede stützt Minenschutz|أمّن طرق الدخول/سيطر على البرج والسلاح للدعم/ثبّت فرقتين في المنجم/ادعم المنجم بالسلاح|راه‌های ورود را بگیر/برج و سلاح برای پشتیبانی/دو گروه در معدن بمانند/با سلاح از معدن دفاع کن',
+ '정면전 대신 빈 외곽부터 득점/적이 비운 제련소와 의료로 분산/외곽을 교대해 추격을 분산/중앙에 틈이 나면 금광까지 압박|Score on empty flanks/Split across mills and camps/Rotate to split pursuers/Pressure the mine through gaps|Freie Flanken nutzen/Werke und Lager aufteilen/Verfolger auseinanderziehen/Lücken zur Mine nutzen|استغل الأطراف الخالية/وزّع الفرق على المصاهر والطب/بدّل لتشتيت المطاردين/اضغط على المنجم من الثغرات|در کناره‌های خالی امتیاز بگیر/میان ذوب و درمان پخش شوید/برای پراکندن تعقیب‌کنندگان بچرخ/از شکاف به معدن فشار بیاور'
+ ]:[
+ '북쪽에서 도성과 발리스타 선점/남동으로 넓혀 동쪽 진입 차단/도성 수비를 교대해 북동 보강/동쪽 두 곳을 지켜 도성 포격 견제|Take capital and ballistas from north/Block eastern access at SE/Rotate defenders to reinforce NE/Hold east to limit siege fire|Von Norden Burg und Ballisten nehmen/SO sperrt den Ostzugang/Wachwechsel stärkt NO/Osten gegen Beschuss halten|من الشمال خذ العاصمة والمقاليع/أغلق الشرق من الجنوب الشرقي/بدّل الدفاع لدعم الشمال الشرقي/أمسك الشرق لتقليل القصف|از شمال دژ و منجنیق‌ها را بگیر/جنوب شرق را برای بستن راه بگیر/با تعویض مدافع شمال شرق را تقویت کن/شرق را برای کاهش آتش نگه دار',
+ ' ',
+ '동쪽 발리스타 두 곳에서 조기 득점/도성으로 교대 진입해 득점 유지/동쪽 수비를 교대해 공백 방지/서쪽 두 곳을 잡아 추가 득점|Score early on both eastern sites/Rotate into the capital for points/Swap eastern guards to avoid gaps/Take both western sites to score|Früh im Osten punkten/Für Punkte zur Burg wechseln/Ostwache ablösen/Im Westen weiter punkten|احصد نقاط الشرق مبكرا/تبادل العاصمة للنقاط/بدّل حرس الشرق لسد الفراغ/خذ الغرب لنقاط إضافية|از شرق زود امتیاز بگیر/برای امتیاز به دژ برو/نگهبانان شرق را تعویض کن/برای امتیاز بیشتر غرب را بگیر',
+ '양쪽 북단에서 상대 주력 분산/동쪽으로 유도해 도성 부담 완화/남쪽을 압박해 증원 차단/북쪽으로 돌아와 재진입 차단|Split rivals across the north/Draw pressure east of the capital/Block reinforcements in the south/Return north to stop re-entry|Gegner im Norden teilen/Druck nach Osten ziehen/Nachschub im Süden stoppen/Rückkehr im Norden sperren|شتت الخصم شمالا/اسحب الضغط شرقا/امنع الإمداد جنوبا/عد شمالا لمنع العودة|حریف را در شمال پخش کن/فشار را به شرق ببر/نیروی کمکی جنوب را ببند/از شمال جلوی بازگشت را بگیر'
+ ]);
+ if(M)phaseTips[0]='제련소 두 곳에서 점수 확보/중앙 개방 즉시 금광으로 증원/양쪽 제련소를 지켜 수입 유지/금광 수비를 교대해 역전 방지|Score at both mills/Reinforce the mine at opening/Keep both mills for steady points/Rotate mine guards to protect the lead|An beiden Werken punkten/Mine bei Öffnung verstärken/Werke für Punkte halten/Minenwache ablösen|اجمع النقاط من المصهرين/عزز المنجم عند فتحه/احم المصهرين لدخل ثابت/بدّل الحرس لحفظ التقدم|از هر دو ذوب امتیاز بگیر/با باز شدن معدن نیروی کمکی بفرست/برای درآمد ثابت ذوب‌ها را نگه دار/مدافع معدن را عوض کن';
+ else phaseTips[1]='도성에 두 부대를 두어 점유 유지/북동 경계를 교대해 돌파 차단/남동 발리스타로 포격 억제/북동으로 복귀해 도성 접근 차단|Keep two squads in the capital/Rotate NE guards to stop a breach/Take SE to reduce bombardment/Return NE to deny access|Zwei Trupps halten die Burg/NO-Wache gegen Durchbruch wechseln/SO gegen Beschuss sichern/NO-Zugang wieder sperren|ثبّت فرقتين في العاصمة/بدّل حرس الشمال الشرقي/خذ الجنوب الشرقي لتخفيف القصف/عد شمال شرق لمنع الدخول|دو گروه دژ را نگه دارند/نگهبان شمال شرق را عوض کن/جنوب شرق را برای کاهش آتش بگیر/شمال شرق را برای بستن راه بگیر';
+ const tiers=['1–27','28–29','30+'];
+ const tasks=arr('선점/지원/차단/수비/득점/돌파/유인/합류|Secure/Support/Block/Guard/Score/Push/Lure/Join|Sichern/Helfen/Sperren/Wache/Punkte/Angriff/Locken/Sammeln|سبق/دعم/منع/دفاع/نقاط/هجوم/جذب/ضم|تصرف/کمک/سد/دفاع/امتیاز/حمله/جذب/ورود');
+ const jobs=M?[[4,3,5],[7,1,7],[1,2,5],[4,6,5]]:[[3,0,2],[3,1,2],[4,1,5],[6,3,2]];
+ const ranks=M?[[0,1,2],[0,1,2],[1,0,2],[0,1,2]]:[[1,0,2],[0,1,2],[0,1,2],[1,0,2]];
+ const reasons=arr('접전이 적은 칸부터 확보/빈자리를 메워 점유 유지/적 증원을 막아 아군 보호/거점 곁에서 이탈 최소화/빈 거점을 차지해 점수 누적/격전지에 전투력 집중/외곽으로 상대 주력 분산/같은 칸 주변에 모여 수적 우위|Secure quieter tiles/Fill gaps to keep control/Block enemy reinforcements/Stay close to hold control/Take open sites to score/Commit strength to the clash/Draw rivals to the edge/Group up for local advantage|Ruhige Felder sichern/Lücken schließen/Nachschub blockieren/Am Ziel bleiben/Freie Orte bringen Punkte/Kraft im Kampf bündeln/Gegner nach außen locken/Lokal in Überzahl kämpfen|سيطر على الخانات الهادئة/سد الثغرات للبقاء/اقطع تعزيزات الخصم/ابق قرب الموقع/استغل الفراغ للنقاط/ركز القوة في الاشتباك/اسحب الخصم للأطراف/اجتمعوا للتفوق العددي|خانه‌های آرام را بگیر/برای حفظ کنترل جاهای خالی را پر کن/کمک دشمن را ببند/نزدیک هدف بمان/نقاط آزاد را بگیر/قدرت را در نبرد جمع کن/حریف را به کناره بکش/برای برتری جمع شوید');
+ const byLevel=arr('근처 칸에서 짧게 이동해 노출 줄이기/두 거점 사이에서 교대 시간을 줄이기/접전이 큰 곳에서 상대 주력 묶기|Use nearby tiles to limit exposure/Bridge two sites for faster relief/Tie up strong rivals at contested sites|Kurze Wege für weniger Risiko/Zwischen Zielen rasch ablösen/Starke Gegner im Kampf binden|قلل التعرض بخطوات قصيرة/سرّع التبديل بين موقعين/اشغل الأقوياء في نقاط النزاع|با مسیر کوتاه خطر را کم کن/بین دو هدف سریع جابه‌جا شو/رقیب قوی را درگیر نگه دار');
+ const lead=M?[[0,2,1,0],[0,2,1,2],[1,0,0,2],[0,1,2,2]]:[[1,2,0,2],[0,1,2,2],[0,0,2,0],[2,0,0,2]];
  function flat3(host,sites,units){
  host.textContent='';let cv=document.createElement('canvas');cv.width=630;cv.height=510;host.append(cv);let c=cv.getContext('2d');c.scale(1.5,1.5);
  cv.style.objectFit='contain';host.style.background='#9ee8d7';
- return {draw(){c.clearRect(0,0,420,340);c.textAlign='center';c.font='bold 11px sans-serif';for(let s of [...sites,...units]){if(s.hp===0)continue;let [x,y]=s.p;c.beginPath();c.arc(x,y,s.hp?8:19,0,7);c.fillStyle=(!s.hp?s.owner:s.side?-1:1)>0?'#2959de':s.owner===0?'#433353':'#ce3038';c.fill();c.fillStyle='white';c.fillText(s.name,x,y+4,35)}},dispose(){},adjust(){}}
+ const overlay6=overlay(host,p=>[p[0]*host.clientWidth/420,p[1]*host.clientHeight/340]);cv.style.objectFit='fill';host.dataset.scene='wide';
+ return {draw(t){c.clearRect(0,0,420,340);grid(c);overlay6(host.clientWidth,host.clientHeight,t,true);c.textAlign='center';c.font='bold 11px sans-serif';for(let s of [...sites,...units]){if(s.hp===0)continue;let [x,y]=s.p;c.beginPath();c.arc(x,y,s.hp?8:19,0,7);c.fillStyle=(!s.hp?s.owner:s.side?-1:1)>0?'#2959de':s.owner===0?'#433353':'#ce3038';c.fill();c.fillStyle='white';c.fillText(s.name,x,y+4,35)}},dispose(){},adjust(){}}
  }
  const lock=tr('10분 개방|Opens at 10 min|Ab Minute 10|يفتح في الدقيقة ١٠|آغاز در دقیقه ۱۰');
  const training=tr('훈련용 모형 · 이동 시간, 피해량, 점령 결과는 가정입니다.|Training model · travel, damage and control are simulated.|Übung · Bewegung, Schaden und Eroberung sind modelliert.|تدريب · الحركة والضرر والسيطرة تقديرية.|تمرین · حرکت، آسیب و تصرف شبیه‌سازی شده است.');
  const watch=tr('관전|Watch|Zusehen|مشاهدة|تماشا'),command=tr('직접 지휘|Command|Befehl|قيادة|فرماندهی'),mapword=tr('전술 지도|Map|Karte|الخريطة|نقشه');
  const badges=M?['💰','🤝','💎','🍃']:['⚡','🛡️','⭐','🎯'];
- root.innerHTML='<div class="vbar plans">'+modes.map((v,i)=>textBtn('p'+i,'<span>'+badges[i]+'</span>'+v,i===plan)).join('')+'</div><article id="brief"></article><section class="arena"><div id="field3" dir="ltr"></div><div class="score3" dir="ltr"><b id="us3"></b><time id="clock3"></time><b id="them3"></b></div><div id="tell3"></div></section><div id="ctrl3"><div class="vbar actions3" dir="ltr">'+textBtn('reset','↺')+textBtn('play','▶ '+playWord())+textBtn('speed','1×')+'</div><input type="range" id="time3" dir="ltr" min="0" max="60" step=".25" aria-label="'+watch+'"></div><small>'+training+'</small><details class="sitesHQ"><summary>'+mapword+' · '+sites.length+'</summary>'+(M?'<p>'+lock+' · '+names3[0]+' / '+names3[9]+' / '+names3[10]+'</p>':'')+sites.map((s,i)=>line(s.name,M?s.rate+'/s':['ESTB','ESTB','LOXO · PDA · RDK',tr('협력 길드|Allies|Verbündete|الحلفاء|متحدان'),'MAF7 · VKGS'][i])).join('')+'</details>';
+ const fullLabel=tr('전체화면|Full screen|Vollbild|ملء الشاشة|تمام صفحه'),exitLabel=tr('닫기|Exit|Zurück|إغلاق|بستن');
+ const training6=tr('추천 본성 Lv. · 모의 전술|Suggested Lv. · Drill|Empfohlene Stufe · Übung|مستوى مقترح · تدريب|سطح پیشنهادی · تمرین');
+ const times=M?['00:00','10:00','20:00','25:00']:['00:00','00:15','00:30','00:45'];
+ const phaseList=phaseTips.map(arr);
+ const why=M?arr('중앙 고득점/부대 회복/동쪽 진입로/득점 보너스/부대 회복/지속 득점/지속 득점/부대 회복/부대 회복/공격 강화/피해 감소|High yield/Recovery/East access/Score bonus/Recovery/Steady points/Steady points/Recovery/Recovery/Attack boost/Less damage|Viele Punkte/Heilung/Ostzugang/Punktebonus/Heilung/Stete Punkte/Stete Punkte/Heilung/Heilung/Angriff/Schutz|نقاط عالية/شفاء/مدخل الشرق/مكافأة نقاط/شفاء/نقاط مستمرة/نقاط مستمرة/شفاء/شفاء/تعزيز الهجوم/تقليل الضرر|امتیاز بالا/درمان/ورود شرق/امتیاز اضافه/درمان/امتیاز ثابت/امتیاز ثابت/درمان/درمان/تقویت حمله/کاهش آسیب'):arr('점유 점수 3배/북동 포격 견제/북서 접근 차단/남서 증원 차단/남동 포격 견제|Triple points/Limit NE fire/Block NW access/Cut SW support/Limit SE fire|Dreifache Punkte/NO-Feuer stoppen/NW sperren/SW-Hilfe stoppen/SO-Feuer stoppen|ثلاثة أضعاف/كبح قصف الشمال الشرقي/منع الشمال الغربي/قطع الإمداد الجنوبي الغربي/كبح قصف الجنوب الشرقي|سه برابر امتیاز/مهار آتش شمال شرق/بستن شمال غرب/قطع پشتیبانی جنوب غرب/مهار آتش جنوب شرق');
+ root.innerHTML='<div class="vbar plans">'+modes.map((v,i)=>textBtn('p'+i,'<span>'+badges[i]+'</span>'+v,i===plan)).join('')+'</div><div id="cinema"><div id="bar6"><strong id="name6"></strong><time id="clock3" dir="ltr"></time>'+textBtn('wide','⛶ '+fullLabel)+'</div><section class="arena"><div id="field3" dir="ltr"></div></section><div id="desk6"><div id="bubble6"><strong id="cue6"></strong><div id="tell3"></div></div><div id="levels6"></div><div id="remote6">'+textBtn('play','▶ '+playWord())+times.map((s,j)=>textBtn('jump'+j,s)).join('')+'</div></div></div><details id="roles6"><summary>'+training6+'</summary><div></div></details>';
+ const pane=Q('cinema'),levelList=Q('levels6'),wideBtn=pane.querySelector('[data-v=wide]');
+ let full=false,previousY=0,disposed=false;
+ function fit6(){
+ if(full){const v=window.visualViewport;pane.style.setProperty('--vh6',(v?.height||innerHeight)+'px');pane.style.setProperty('--vw6',(v?.width||innerWidth)+'px')}
+ warm=6;dirty=true
+ }
+ function toggle6(on){
+ if(full===on)return;
+ if(on)previousY=scrollY;
+ full=on;pane.classList.toggle('expanded6',full);document.documentElement.classList.toggle('cinema6',full);
+ wideBtn.textContent=full?'✕ '+exitLabel:'⛶ '+fullLabel;wideBtn.setAttribute('aria-pressed',full);fit6();
+ if(full&&pane.requestFullscreen&&matchMedia('(pointer:fine)').matches)pane.requestFullscreen().catch(()=>{});
+ if(!full){if(document.fullscreenElement===pane)document.exitFullscreen().catch(()=>{});scrollTo(0,previousY)}
+ }
+ function esc6(e){if(e.key==='Escape')toggle6(false)}
+ function change6(){if(!document.fullscreenElement)toggle6(false);fit6()}
+ document.addEventListener('keydown',esc6);document.addEventListener('fullscreenchange',change6);window.visualViewport?.addEventListener('resize',fit6);window.addEventListener('resize',fit6);
+ function stop6(){toggle6(false);document.removeEventListener('keydown',esc6);document.removeEventListener('fullscreenchange',change6);window.visualViewport?.removeEventListener('resize',fit6);window.removeEventListener('resize',fit6)}
+ const level=j=>'<b dir="ltr">'+('ABC'[j])+' · Lv.'+tiers[ranks[plan][j]]+'</b>';
  function showPlan(){
  root.querySelectorAll('.plans button').forEach((b,i)=>{b.classList.toggle('on',i===plan);b.setAttribute('aria-pressed',i===plan)});
- Q('brief').innerHTML='<div><b>'+purpose+'</b><strong>'+goals[plan]+'</strong><b>'+method+'</b><span>'+notes[plan]+'</span></div><details><summary>'+tr('부대별 경로|Squad routes|Truppwege|مسارات الفرق|مسیر گروه‌ها')+'</summary>'+[0,1,2].map(j=>line('ABC'[j],(M&&plan===3&&j===0?[tr('빈 외곽 거점 우선|Seek open flanks|Freie Flanken|الأطراف الخالية|کناره‌های خالی')]:scripts[plan].map(a=>names3[a[j]])).join(document.dir==='rtl'?' ← ':' → '))).join('')+'</details>'
+ Q('name6').textContent=modes[plan]+' · '+goals[plan];
+ levelList.innerHTML=jobs[plan].map((job,j)=>'<div>'+level(j)+'<span></span></div>').join('');
+ Q('roles6').lastElementChild.innerHTML=jobs[plan].map((job,j)=>'<p>'+level(j)+' · '+tasks[job]+'<br>'+reasons[job]+' · '+byLevel[ranks[plan][j]]+'</p>').join('');
  }
  showPlan();
- const recordTitle=tr('전략별 결과 · 이번 접속|Results this session|Ergebnisse der Sitzung|نتائج الجلسة|نتایج این نشست');
- const feedback=document.createElement('div');Q('ctrl3').after(feedback);
- function record(){
- if(step<600)return;
- const entry={p:plan,m:M,d:manual,a:Math.floor(score[0]),b:Math.floor(score[1])};
- const last=records.at(-1);if(JSON.stringify(last)!==JSON.stringify(entry))records.push(entry);
- records=records.slice(-16);feedback.innerHTML=card(recordTitle,records.filter(o=>o.m===M).slice(-6).reverse().map(o=>line(modes[o.p]+' · '+(o.d?command:watch),'<span dir="ltr">'+o.a+' / '+o.b+'</span>')).join(''))
- }
  const host=Q('field3'),btn=s=>root.querySelector('[data-v="'+s+'"]'),tell=Q('tell3');
  let view,step=0,active=false,mult=1,frame=0,prev=0,rem=0,selected=manual?0:-1,score,history=[],dirty=true,notice='',until=-1,changed=false;
  const phaseAt=n=>M?n<200?0:n<400?1:n<500?2:3:Math.min(3,Math.floor(n/150));
@@ -2260,6 +2342,10 @@ function game(){
  }
  return points.slice(1)
  }
+ function destination(u,j){
+ const s=sites[u.target],a=(j%3-1)*1.03+(u.side?Math.PI:0),radius=M?25:u.target?30:51;
+ return nearest6([s.p[0]+Math.sin(a)*radius,s.p[1]+Math.cos(a)*radius*(M?1:-1)])
+ }
  function reset(){
  step=0;score=[0,0];rem=0;until=-1;sites.forEach((s,i)=>Object.assign(s,{owner:0,bar:0,brawl:false,lock:M&&[0,9,10].includes(i)}));
  units.forEach((u,j)=>{let p=(M?[[31,282],[380,286],[211,311],[382,42],[207,36],[33,40]]:[[174,48],[310,44],[46,118],[381,137],[337,302],[73,302]])[j];Object.assign(u,{p:p.slice(),home:p,path:null,from:p,hp:100,wait:0,foe:null,moving:true})});order(0)
@@ -2274,8 +2360,7 @@ function game(){
  units.forEach((u,j)=>{
  u.foe=null;
  u.from=u.p;if(u.hp<=0){if(--u.wait<=0){u.hp=100;u.path=null;u.p=u.home.slice();u.from=u.p}return}
- const s=sites[u.target],a=(j%3-1)*.86+(u.side?Math.PI:0),r=M?20:u.target?27:46;
- let dest=[s.p[0]+Math.sin(a)*r,s.p[1]+Math.cos(a)*r*(M?1:-1)];
+ const dest=destination(u,j);
  if(!u.path||u.to!==u.target){u.path=bypass(u.p,dest);u.to=u.target}
  let next=u.path[0]||dest,len=near(u.p,next);u.moving=len>1||u.path.length>1;
  const stride=Math.min(3.6,1.2+.36*near(u.p,dest));
@@ -2293,41 +2378,45 @@ function game(){
  s.brawl=n[0]*n[1]>0;let a=n[0]-n[1];s.bar=Math.max(-1,Math.min(1,s.bar+a*.052));
  if(s.bar*s.owner<=0)s.owner=0;if(Math.abs(s.bar)>=1)s.owner=Math.sign(s.bar);
  if(s.owner){let j=s.owner===1?0:1;score[j]+=s.rate*(M?3:.1)*(M&&sites[3].owner===s.owner?1.1:1)}
- });step++
+ });step++;if(begins.includes(step)){order(phaseAt(step));if(step===200)sites.forEach(s=>s.lock=false);units.forEach(u=>{if(u.to!==u.target){u.moving=true;u.path=null;u.from=u.p}})}
  }
  function pause(){active=false;prev=0;btn('play').textContent=(step===600?'↻ ':'▶ ')+playWord()}
  function start3(){if(step===600){history=[];reset()}active=true;prev=0;btn('play').textContent='Ⅱ '+pauseWord()}
- function seek(to){pause();reset();while(step<Math.min(600,to))run();dirty=true;paint3();if(step===600){pause();record()}}
+ function seek(to){pause();reset();while(step<Math.min(600,to))run();dirty=true;paint3();if(step===600)pause();}
  reset();
- try{view=world(host,M,sites,units,()=>{})}catch(e){console.warn(e);view=flat3(host,sites,units)}
+ try{view=world(host,M,sites,units,grid,overlay)}catch(e){console.warn(e);view=flat3(host,sites,units)}
   function write3(el,str){if(el.textContent!==str)el.textContent=str} function paint3(){
- view.draw(step/10+(step<600?rem:0),selected);Q('time3').value=step/10;
+ view.draw(step/10+(step<600?rem:0),selected);
  let sec=M?step*3:Math.floor(step/10);write3(Q('clock3'),String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
- write3(Q('us3'),'ESTB  '+Math.floor(score[0]).toLocaleString());write3(Q('them3'),Math.floor(score[1]).toLocaleString()+'  XYZ');
- const result3=score[0]===score[1]?tr('무승부|Draw|Remis|تعادل|مساوی'):score[0]>score[1]?tr('승리|Victory|Sieg|فوز|پیروزی'):tr('패배|Defeat|Niederlage|هزيمة|شکست');
- const phaseName=(M?['00:00','10:00','20:00','25:00']:['00:00','00:15','00:30','00:45'])[phaseAt(step)];let scene=host.dataset.scene;
- const note=step>=600?result3:!scene||scene==='wide'?worldName+'  ·  '+modes[plan]:names3[+host.dataset.focus]+'   '+captions[['duel','take','win','hold'].indexOf(scene)];
- write3(tell,note)
+ const stage=phaseAt(step),scene=host.dataset.scene,focus=+host.dataset.focus,close=scene&&scene!=='wide',idx=['duel','take','win','hold'].indexOf(scene);
+ const finished=step===600;
+ write3(Q('cue6'),finished?worldName:close?names3[focus]+' · '+captions[idx]:times[stage]+'   ·   '+'ABC'[lead[plan][stage]]+' → '+names3[units[lead[plan][stage]].target]);
+ write3(tell,finished?tr('작전 종료 · 다른 전략도 살펴보세요|End · Try another strategy|Ende · Andere Taktik wählen|النهاية · جرب خطة أخرى|پایان · روش دیگری را ببینید'):close?why[focus]+' · '+phaseList[plan][stage]:phaseList[plan][stage]);
+ for(let j=0;j<3;j++){
+ let u=units[j],e=levelList.children[j];
+ write3(e.lastElementChild,(u.hp<=0?'↻ ':u.moving?'➜ ':'⚑ ')+names3[u.target]+' · '+tasks[jobs[plan][j]]);
+ e.classList.toggle('hot',!!close&&u.target===focus&&u.hp>0)
+ }
+ for(let j=0;j<4;j++){let b=btn('jump'+j);if(b.classList.contains('on')!==(stage===j)){b.classList.toggle('on',stage===j);b.setAttribute('aria-pressed',stage===j)}}
  }
  function tick3(now){
  if(active&&prev&&now-prev<15){frame=requestAnimationFrame(tick3);return}
- if(active){if(prev)rem+=Math.min(.5,(now-prev)/1000)*mult;prev=now;while(rem>=.1&&step<600){run();rem-=.1}if(step===600){pause();record()}dirty=true}
- if(warm-- > 0||dirty||host.offsetWidth+host.offsetHeight!==changed){paint3();changed=host.offsetWidth+host.offsetHeight;dirty=false}
+ if(active){if(prev)rem+=Math.min(.5,(now-prev)/1000)*mult;prev=now;while(rem>=.1&&step<600){run();rem-=.1}if(step===600)pause();dirty=true}
+ if(host.offsetWidth+host.offsetHeight!==changed)warm=6;if(warm-- > 0||dirty){paint3();changed=host.offsetWidth+host.offsetHeight;dirty=false}
  frame=requestAnimationFrame(tick3)
  }
  const vis=()=>{if(document.hidden)pause();else dirty=true};
  const lost=e=>{e.preventDefault();pause();dirty=false},restore=()=>{dirty=true;view.adjust('restore')};
  host.querySelector('canvas').addEventListener('webglcontextlost',lost);host.querySelector('canvas').addEventListener('webglcontextrestored',restore);document.addEventListener('visibilitychange',vis);
  const surface=host.querySelector('canvas');
- clean=()=>{cancelAnimationFrame(frame);surface.removeEventListener('webglcontextlost',lost);surface.removeEventListener('webglcontextrestored',restore);view.dispose();document.removeEventListener('visibilitychange',vis);root.classList.remove('theater')};
+ clean=()=>{stop6();cancelAnimationFrame(frame);surface.removeEventListener('webglcontextlost',lost);surface.removeEventListener('webglcontextrestored',restore);view.dispose();document.removeEventListener('visibilitychange',vis);root.classList.remove('theater')};
  root.onclick=e=>{
  let k=e.target.closest('[data-v]')?.dataset.v;if(!k)return;dirty=true;
  if(/^p\d/.test(k)){plan=+k[1];history=[];pause();reset();showPlan();paint3();start3()}
- if(k==='reset'){history=[];seek(0)}
+ if(k==='wide')toggle6(!full);
+ if(k.startsWith('jump')){seek(begins[+k[4]]);start3()}
  if(k==='play')active?pause():start3();
- if(k==='speed'){mult=mult===4?.5:mult*2;btn(k).textContent=mult+'×'}
  };
- Q('time3').oninput=e=>seek(Math.round(+e.target.value*10));
  let warm=5;tick3(performance.now())
 }
 function milestones(n){
@@ -2641,4 +2730,69 @@ html body #hq #field3[data-scene=win]~#tell3{color:#ffed62}
 html body #hq #field3[data-scene=duel]~#tell3{background:#941839ec}
 html body #hq .arena #field3 .node3{padding:3px 5px;font-weight:800}
 html body #hq .panel3 .vbar{row-gap:9px}
+</style><style>html body #hq:has(.arena){display:block}
+html body #hq #cinema{display:flex;flex-direction:column;gap:8px;min-width:0;margin:14px auto 10px;--pad:8px}
+html body #hq #cinema .arena{min-width:0;min-height:0;box-shadow:0 2px #35233c!important;isolation:isolate}
+html body #hq #cinema #field3{height:clamp(278px,46dvh,560px);position:relative}
+#field3 .paths6{position:absolute;inset:0;pointer-events:none;z-index:0}
+#field3 .paths6[hidden]{display:none!important}
+#field3 .node3{z-index:1}
+html body #hq #cinema #field3 button{pointer-events:none;cursor:default}
+#bar6,#remote6,#levels6{display:flex;align-items:center;gap:6px}
+#bar6{font-size:clamp(12px,3.2vw,16px);line-height:1.28}
+#bar6 strong{flex:1}
+#bar6 time{background:#34203e;color:#fff9d8;border-radius:30px;font-variant-numeric:tabular-nums;font-weight:800;padding:6px 10px}
+html body #hq #cinema :is(#bar6,#remote6) button{border:2px solid #35233c;background:#fffbea;color:#34203e;min-height:42px;border-radius:13px;box-shadow:inset 0 -4px #46204219,0 2px #35233c;padding:4px 8px;font-size:13px;line-height:1.2;font-weight:850}
+html body #hq #cinema #remote6 button{flex:1;min-width:0;padding:4px 1px;font-size:clamp(11px,3vw,15px)}
+html body #hq #cinema #remote6 button.on{background:#34203e;color:white}
+html body #hq #cinema #remote6 button:first-child{background:#f94440;flex:1.5;color:#fff}
+#desk6{display:grid;gap:9px;align-content:center;min-width:0}
+#bubble6{border:2px solid #35233c;box-shadow:0 2px #35233c;background:#fffef1;border-radius:16px;padding:8px 12px;position:relative;margin-top:3px;min-height:67px;line-height:1.35;display:grid;align-content:center}
+#bubble6:before{content:'';position:absolute;left:18%;top:-7px;width:10px;height:10px;transform:rotate(45deg);border:solid #35233c;border-width:2px 0 0 2px;background:#fffef1}
+#cue6{font-size:12px;color:#b1273c}
+html body #hq #cinema #tell3{position:static;display:block;min-height:0;padding:0;text-align:start;background:none;color:#34203e;font-size:clamp(13px,3.5vw,16px);word-break:keep-all;overflow-wrap:anywhere}
+#levels6{align-items:stretch;gap:5px}
+#levels6>div{flex:1;min-width:0;border-radius:11px;background:#fffaf0;text-align:center;box-shadow:0 2px #46203830;overflow:hidden}
+#levels6 b,#levels6 span{display:block;padding:4px 1px;font-size:clamp(10px,2.85vw,14px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#levels6 b{background:#075ad8;color:white}
+#levels6 div:nth-child(2) b{background:#00796a}
+#levels6 div:nth-child(3) b{background:#7626ba}
+#levels6 .hot{outline:2px solid #34203e}
+html body #hq #roles6{padding:10px 14px;border-radius:14px;background:#fff9e1;font-size:13px}
+#roles6 p{margin:6px 0}
+html.cinema6,html.cinema6 body{overflow:hidden!important;overscroll-behavior:none}
+html body #hq #cinema.expanded6{position:fixed;inset:0 auto auto 0;margin:0;width:var(--vw6,100vw);height:var(--vh6,100dvh);z-index:999999;background:#ffde74;padding:max(env(safe-area-inset-top),8px) max(env(safe-area-inset-right),8px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),8px);overflow:auto}
+html body #hq #cinema.expanded6 .arena{flex:1 1 0;min-height:140px}
+html body #hq #cinema.expanded6 #field3{height:100%}
+html body #hq #cinema.expanded6 :is(#bar6,#desk6){flex-shrink:0}
+@media(min-width:760px){html body #hq .vbar.plans{display:flex}html body #hq .vbar.plans span{display:inline;margin-inline-end:6px}}
+@media(orientation:landscape) and (max-height:570px),(min-aspect-ratio:6/5) and (min-width:760px){
+html body #hq #cinema.expanded6{display:grid;grid-template-columns:minmax(0,1fr) clamp(248px,32vw,400px);grid-template-rows:auto 1fr;gap:10px}
+#cinema.expanded6 .arena{grid-area:1/1/3/2}
+#cinema.expanded6 #desk6{grid-area:2/2;align-self:center}
+#cinema.expanded6 #bar6{grid-area:1/2}
+#cinema.expanded6 #bubble6:before{display:none}
+#cinema.expanded6 #bar6 strong{font-size:12px}
+html body #hq #cinema.expanded6 #remote6 button{font-size:11px}
+#cinema.expanded6 #levels6 b,#cinema.expanded6 #levels6 span{font-size:11px}
+html body #hq #cinema.expanded6 #tell3{font-size:13px}
+}
+@media(max-width:360px),(max-height:370px){#desk6,#remote6,#bar6{gap:4px}#bubble6{padding:5px 9px;min-height:54px}html body #hq #cinema #remote6 button{font-size:10px}html body #hq #cinema #bar6 button{font-size:11px}}
+html body #hq #cinema.expanded6 .arena{align-self:stretch;position:relative;overflow:hidden;min-height:0}
+html body #hq #cinema.expanded6 #field3{position:absolute;inset:0;width:100%;height:100%}
+html body #hq #cinema.expanded6{max-height:100dvh;max-width:100vw}
+html body #hq #cinema.expanded6 #desk6{align-self:stretch}
+html body #hq #cinema #bubble6{min-height:72px}
+@media(max-height:760px) and (orientation:portrait){
+html body #hq .plans button span{display:inline;margin-inline-end:2px;font-size:14px}
+html body #hq #cinema:not(.expanded6) #field3{height:clamp(225px,calc(100dvh - 408px),350px)}
+html body #hq #cinema{gap:5px;margin-top:9px}
+#desk6{gap:6px}
+html body #hq #cinema #bubble6{min-height:58px}
+html body #hq #cinema #tell3{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:420px){
+html body #hq #cinema.expanded6{grid-template-rows:auto minmax(0,1fr)}
+html body #hq #cinema #bubble6{min-height:58px}
+}
 </style></html>
