@@ -2420,8 +2420,8 @@ function hero3(){
  if(k[0]==='h')hTab=j;if(k[0]==='s')sort3=j;if(k[0]==='v')vs3=j;hero3()}
 }
 function seasonHeroes9(){
+ if(!Q('portraits10')){const sheet=document.createElement('link');sheet.id='portraits10';sheet.rel='stylesheet';sheet.href='estb-portraits-10.css';document.head.append(sheet)}
  const fresh=arr('람세스 2세/리처드 1세/네페르티티/칭기즈 칸/광개토대왕/알렉산드로스/카이사르/손무/제갈량|Ramesses II/Richard I/Nefertiti/Genghis Khan/Gwanggaeto/Alexander/Caesar/Sun Tzu/Zhuge Liang|Ramses II./Richard I./Nofretete/Dschingis Khan/Gwanggaeto/Alexander/Caesar/Sunzi/Zhuge Liang|رمسيس الثاني/ريتشارد الأول/نفرتيتي/جنكيز خان/غوانغ غيتو/الإسكندر/قيصر/سون تزو/تشوغه ليانغ|رامسس دوم/ریچارد یکم/نفرتیتی/چنگیز خان/گوانگ‌گائتو/اسکندر/سزار/سون تزو/ژوگه لیانگ');
- const why9=arr('이집트 전차를 앞세운 전열 보호/공성전에서 방어선 돌파/이집트 테마와 후열 지원 역할/기병으로 적 후열 기습/원정군의 전열 돌격/보병과 기병의 연계 공격/군단 대형 유지와 방어/지형을 활용한 적 화력 억제/보급으로 후열의 지속 공격 지원|Egyptian chariots shield the front/Siege tactics break defenses/Egyptian theme and rear support/Cavalry raids the rear/Expeditionary vanguard/Infantry and cavalry combo/Legion formation defense/Terrain weakens enemy fire/Supply sustains rear attacks|Streitwagen schützen die Front/Belagerung durchbricht die Abwehr/Ägyptisches Thema und Unterstützung/Reiterei greift hinten an/Vorstoß der Vorhut/Infanterie und Reiterei/Formationsschutz/Gelände schwächt Beschuss/Nachschub stärkt die Hinterreihe|عربات مصرية تحمي المقدمة/اختراق الحصار/طابع مصري ودعم الخلف/فرسان يهاجمون الخلف/هجوم طليعة الحملة/تنسيق المشاة والفرسان/دفاع بتشكيل الفيلق/استغلال التضاريس لخفض النيران/إمداد لدعم هجمات الخلف|ارابه‌های مصری برای حفظ خط جلو/شکستن دفاع با محاصره/تم مصری و پشتیبانی عقب/یورش سواره به عقب/پیشروی پیش‌قراول/هماهنگی پیاده و سواره/دفاع منسجم لژیون/کاهش آتش با کمک زمین/تدارکات برای حمله مداوم');
  const names9=arr('비요른/아미나/아퀼루스|Björn/Amina/Aquilus|Björn/Amina/Aquilus|بيورن/أمينة/أكويلوس|بیورن/آمینا/آکویلوس');
  const notes9=arr('마르텔의 지원 대신 보호막을 가정한 생존형입니다. 후열 두 공격수를 오래 지키는 게 목표입니다./한니발과 뮬란을 유지하고 아미나가 여러 적에게 지속 피해를 주는 장기전 조합입니다./이순신과 살라딘의 화력을 아퀼루스가 높이는 조합입니다. 라스트워 사라의 광역 공격과 같은 병종 강화에서 착안했습니다.|Assume a shield in place of Martel’s support to protect both attackers./Keep Hannibal and Mulan. Amina adds sustained damage against groups./Aquilus boosts Yi and Saladin, inspired by Sarah’s area attack and same-type buff in Last War.|Ein Schild statt Martels Unterstützung schützt beide Angreifer./Hannibal und Mulan bleiben. Amina verursacht anhaltenden Flächenschaden./Aquilus stärkt Yi und Saladin nach dem Vorbild von Sarahs Flächenangriff und Typbonus in Last War.|درع بدل دعم مارتل لحماية المهاجمين./يبقى هانيبال ومولان وتضيف أمينة ضررا مستمرا لعدة أهداف./أكويلوس يعزز يي وصلاح الدين على غرار هجوم سارة الجماعي ودعم النوع نفسه في لاست وور.|سپر به جای پشتیبانی مارتل برای حفاظت از دو مهاجم./هانیبال و مولان می‌مانند و آمینا به چند هدف آسیب مداوم می‌زند./آکویلوس یی و صلاح‌الدین را تقویت می‌کند، با الهام از حمله گروهی و تقویت هم‌نوع سارا در لست وار.');
  const lines=arr('전열/후열|Front/Rear|Vorne/Hinten|أمام/خلف|جلو/عقب');
@@ -2432,11 +2432,18 @@ function seasonHeroes9(){
  return '<article><h3>'+factions3()[g]+' · '+names9[g]+'</h3><div class="formation9"><strong>'+lines[0]+'</strong><strong>'+lines[1]+'</strong>'+base.map((id,j)=>'<span class="'+(j===slot?'gold9':'')+'">'+(j===slot?crest(g):'<img draggable="false" alt="" src="'+DATA[id].img+'">')+(j===slot?names9[g]:N(id))+'</span>').join('')+'</div><p>'+notes9[g]+'</p></article>'
  }).join('');
  const title=tr('출시 예상 영웅|Possible new heroes|Mögliche neue Helden|أبطال متوقعون|قهرمانان احتمالی');
- const forecast=tr('사막 테마와 진영별 역할을 바탕으로 고른 후보입니다. 이름·진영·출시 순서는 길드의 추정입니다.|Guild ideas based on desert themes and team roles. Names, factions and order are speculative.|Wüstenthema und Rollen als Grundlage. Namen, Fraktionen und Reihenfolge sind Vermutungen.|ترشيحات وفق طابع الصحراء وأدوار الفرق. الأسماء والفصائل والترتيب توقعات.|بر پایه فضای بیابانی و نقش‌ها. نام، جناح و ترتیب عرضه فرضی است.');
  const prior=tr('라스트워에서 찾은 근거|What Last War suggests|Beispiele aus Last War|سوابق لاست وور|نمونه‌های لست وار');
  const reason=tr('라스트워는 시즌 1에 메이슨, 시즌 2에 바이올렛, 시즌 4에 사라의 UR 승급을 열었습니다. 기존 SSR을 시즌별로 강화한 전례가 있어 탑로드도 진영별 SSR 한 명씩을 후보로 검토했습니다. 이 사례로 신규 영웅의 이름이나 출시 시기를 알 수는 없습니다.|Last War offered UR promotions for Mason in S1, Violet in S2 and Sarah in S4. That pattern prompted us to consider one existing SSR per faction. It cannot predict new Top Lords names or dates.|Last War bot UR-Aufstiege für Mason in S1, Violet in S2 und Sarah in S4. Daher betrachten wir je einen SSR pro Fraktion. Neue Namen oder Termine lassen sich daraus nicht ableiten.|أتاحت لاست وور ترقية ميسون في الموسم الأول وفايوليت في الثاني وسارة في الرابع إلى UR. لذا اخترنا مرشح SSR من كل فصيل. لا يحدد ذلك أسماء الأبطال الجدد أو مواعيدهم.|در لست وار میسون در فصل اول، وایولت در دوم و سارا در چهارم به UR ارتقا یافتند. یک SSR از هر جناح را در نظر گرفتیم. این سابقه نام و زمان عرضه را تعیین نمی‌کند.');
  const sources=['1-week-2','2-week-3','4-week-3'].map((k,i)=>anchor3('https://www.lastwartutorial.com/season-'+k+'/',['S1 Mason','S2 Violet','S4 Sarah'][i])).join(' · ')+' · '+anchor3('https://lastwarsurvival.com/heroes/sarah','Sarah');
- return '<div id="read9"><h3>'+h+'</h3><small>'+intro+'</small>'+teams+'<aside><h3>'+prior+'</h3><p>'+reason+'</p><small>'+sources+'</small></aside><h3>'+title+'</h3><small>'+forecast+'</small>'+[0,2,1,3,4,5,6,7,8].map(i=>'<div class="new9">'+crest(i+3)+'<div><b>'+fresh[i]+' · '+factions3()[[1,1,2,0,1,1,1,2,2][i]]+'</b><br>'+why9[i]+'</div></div>').join('')+'</div>';
+ const theory=arr('예상 스킬/후보로 본 이유|Projected skill/Why this hero|Mögliche Fähigkeit/Warum diese Figur|المهارة المتوقعة/سبب الترشيح|مهارت احتمالی/دلیل انتخاب');
+ const moves=arr('전차 장벽 · 전열에 보호막 부여/사자심 돌격 · 적 전열의 방어력 감소/태양의 축복 · 후열 공격력 증가/초원 우회 · 적 후열을 먼저 타격/영토 확장 · 첫 돌격 후 아군 공격 속도 증가/모루와 망치 · 전열 공격에 후열이 연속 타격/군단 방진 · 전열이 받는 피해 감소/기만 전술 · 적 주력의 공격력 감소/북벌의 보급 · 후열의 스킬 재사용 시간 단축|Chariot wall · Shield the front/Lionheart charge · Weaken front defense/Sun blessing · Boost rear attack/Steppe flank · Target the rear first/Expansion · Speed up allies after the first charge/Hammer and anvil · Rear follows a front strike/Legion square · Reduce front damage taken/Deception · Lower enemy carry attack/Supply line · Shorten rear cooldowns|Wagenwall · Schild für die Front/Löwenherz · Frontabwehr schwächen/Sonnensegen · Angriff hinten stärken/Umgehung · Hinterreihe zuerst treffen/Vorstoß · Nach dem Ansturm schneller angreifen/Hammer und Amboss · Hinterreihe greift nach/Legionswall · Frontschaden mindern/Täuschung · Stärksten Gegner schwächen/Nachschub · Abklingzeit hinten verkürzen|جدار العربات · درع للمقدمة/هجوم الأسد · خفض دفاع المقدمة/بركة الشمس · تعزيز هجوم الخلف/التفاف السهوب · استهداف الخلف أولا/التوسع · تسريع هجوم الحلفاء بعد الاندفاع/المطرقة والسندان · ضربة خلفية تلي المقدمة/تشكيل الفيلق · خفض ضرر المقدمة الوارد/الخداع · خفض هجوم أقوى خصم/الإمداد · تقليل انتظار مهارات الخلف|دیوار ارابه · سپر برای خط جلو/یورش شیر · کاهش دفاع خط جلو/برکت خورشید · تقویت حمله عقب/دور زدن · حمله نخست به عقب/گسترش · افزایش سرعت حمله پس از یورش/چکش و سندان · حمله پیوسته دو ردیف/آرایش لژیون · کاهش آسیب خط جلو/فریب · تضعیف حمله مهره اصلی دشمن/تدارکات · کاهش زمان بازیابی مهارت عقب');
+ const clues=arr('카데시 전투의 전차 이미지가 사막 테마와 레기온의 전열 보강에 어울립니다./아크레 공성전에 참여한 사자심왕이라 성벽을 돌파하는 공격수로 꼽았습니다./푸른 왕관으로 알려진 이집트 왕비입니다. 사막 테마와 레인저의 후열 지원 수요를 연결했습니다./몽골 기병의 기동전을 살리면 게릴라가 적 전열을 우회할 수 있습니다./고구려의 영토를 넓힌 정복 군주입니다. 거점 쟁탈전에서 선봉을 맡는 역할을 예상했습니다./보병과 기병을 연계한 전술을 레기온의 전후열 합동 공격으로 풀었습니다./갈리아 원정에서 로마 군단을 지휘한 이력이 레기온의 약한 전열을 보완할 지휘관과 어울립니다./《손자병법》의 지형 활용과 기만 전술을 레인저의 적 화력 억제 역할에 연결했습니다./촉한의 북벌과 보급 지휘에 착안해 장기전에서 레인저의 공격을 이어 줄 지원가로 봤습니다.|Kadesh chariots suit a desert campaign and the Legion’s need for protection./The Lionheart at Acre suggests a siege specialist who breaks defenses./The Egyptian queen’s blue crown fits the desert theme. Rangers need rear support./Mongol cavalry mobility could help Tribe bypass the enemy front./The king expanded Goguryeo. He could lead the charge for new territory./Combined infantry and cavalry tactics suggest a coordinated Legion strike./His Roman command in Gaul fits a leader who steadies the Legion front./Terrain and deception in The Art of War suggest a Ranger who disrupts enemy fire./Shu’s northern campaigns relied on supplies. Rangers could use that staying power.|Streitwagen bei Kadesch passen zur Wüste und zum Schutz der Legionsfront./Der Löwenherz-König bei Akkon passt zu einem Belagerungsspezialisten./Die blaue Krone der ägyptischen Königin passt zur Wüste. Den Waldläufern fehlt Unterstützung./Mobile mongolische Reiter könnten die gegnerische Front umgehen./Der König erweiterte Goguryeo und könnte Angriffe auf Stützpunkte führen./Das Zusammenspiel von Fußvolk und Reiterei passt zu einem gemeinsamen Angriff./Sein Kommando in Gallien passt zur Stärkung der Legionsfront./Gelände und Täuschung in der Kriegskunst passen zur Störung des Feindes./Nachschub auf den Nordfeldzügen von Shu als Vorbild für lange Kämpfe.|عربات قادش تناسب الصحراء وحاجة الفيلق لحماية المقدمة./مشاركة قلب الأسد في حصار عكا توحي بدور اختراق الدفاع./تاج الملكة المصرية الأزرق يلائم الصحراء وحاجة الرماة للدعم./سرعة فرسان المغول تمنح القبيلة فرصة تجاوز المقدمة./وسّع الملك أراضي غوغوريو ما يلائم قيادة اقتحام المواقع./دمج الفرسان والمشاة يلهم هجوما مشتركا للفيلق./قيادته في بلاد الغال تناسب تقوية مقدمة الفيلق./الخداع والتضاريس في فن الحرب يوحيان بتعطيل نيران الخصم./إمداد حملات شو الشمالية يلهم دعم الرماة في القتال الطويل.|ارابه‌های کادش با بیابان و نیاز لژیون به دفاع سازگارند./حضور شیردل در محاصره عکا برای نقش خط‌شکن مناسب است./تاج آبی ملکه مصر با فصل بیابان و نیاز به پشتیبان هماهنگ است./سرعت سواران مغول به قبیله امکان دور زدن می‌دهد./گسترش قلمرو گوگوریو الهام‌بخش پیشتازی در تصرف مواضع است./هماهنگی پیاده و سواره به حمله مشترک لژیون می‌خورد./فرماندهی او در گل با تقویت خط جلوی لژیون سازگار است./زمین و فریب در هنر جنگ الهام‌بخش کاهش قدرت حریف است./تدارکات لشکرکشی شمالی شو الگویی برای پشتیبانی در نبرد طولانی است.');
+ const warning=tr('ESTB의 비공식 예상입니다. 역사에서 착안한 창작 초상화이며, 출시·진영·스킬은 미확정입니다. 카드 순서는 출시 순서와 무관합니다.|ESTB speculation. Original historical illustrations. Releases, factions, skills and order are unconfirmed.|ESTB-Prognose mit frei gestalteten Porträts. Veröffentlichung, Fraktion, Talent und Reihenfolge sind offen.|توقعات ESTB برسوم فنية مستوحاة من التاريخ. الإصدار والفصيل والمهارة والترتيب غير مؤكدة.|پیش‌بینی ESTB با تصاویر تخیلی تاریخی. انتشار، جناح، مهارت و ترتیب قطعی نیست.');
+ const heroes10='<div id="candidates10"><h3>'+title+'</h3><small>'+warning+'</small><div class="gallery10">'+[0,2,1,3,4,5,6,7,8].map(i=>{
+ const faction=[1,1,2,0,1,1,1,2,2][i];
+ return '<section class="new9 hero10 f10'+faction+'"><div class="portrait10" aria-hidden="true" style="--col:'+i%3*50+'%;--row:'+Math.floor(i/3)*50+'%"></div><div class="name10"><strong>'+fresh[i]+'</strong><b>'+factions3()[faction]+'</b></div><div class="skill10"><b>'+theory[0]+'</b><div>'+moves[i]+'</div></div><div class="why10"><b>'+theory[1]+'</b><div>'+clues[i]+'</div></div></section>'
+ }).join('')+'</div></div>';
+ return '<div id="read9"><h3>'+h+'</h3><small>'+intro+'</small>'+teams+'<aside><h3>'+prior+'</h3><p>'+reason+'</p><small>'+sources+'</small></aside>'+heroes10+'</div>';
 }
 
 function season3(){
@@ -2476,7 +2483,7 @@ function season3(){
 }
 
 function mount(force=false){
- const forecast9=location.hash==='#season-heroes';if(forecast9)seasonTab=1;const key=forecast9?'season':keys.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ const target10=location.hash==='#season-candidates',forecast9=target10||location.hash==='#season-heroes';if(forecast9)seasonTab=1;const key=forecast9?'season':keys.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  if(key===route&&!force&&!forecast9)return;
  previous();if(key!==route){mode=0;plan=0;manual=false;classic=false}route=key;
  const titles=arr('전투실/영웅/도성전/금광전/정보/시즌|Battle/Heroes/Capital/Mine/Guide/Season|Kampf/Helden/Burg/Mine/Info/Saison|معركة/أبطال/العاصمة/المنجم/دليل/موسم|نبرد/قهرمان/قلعه/معدن/راهنما/فصل');
@@ -2498,7 +2505,7 @@ function mount(force=false){
  Q('title').textContent=sim?T(0):titles[keys.indexOf(key)];
  Q('warning').textContent=sim?T(24):'ESTB   /   S29';
  if(sim||guide){root.replaceChildren();if(guide)hub3.set(2);else if(hub3.get()===2)hub3.set(-1);return}
- stopMatch(); if(key==='season')season3();else if(key==='heroes')hero3();else game()
+ stopMatch(); if(key==='season')season3();else if(key==='heroes')hero3();else game();if(target10)requestAnimationFrame(()=>Q('candidates10')?.scrollIntoView())
 }
 nav.onclick=e=>{const b=e.target.closest('[data-hq]');if(!b)return;if(typeof working!=='undefined'&&working)return;location.hash=b.dataset.hq};
 window.addEventListener('hashchange',()=>mount());Q('lang').addEventListener('change',()=>queueMicrotask(()=>mount(true)));
@@ -2843,4 +2850,26 @@ html body.gate8 header #lang{order:2}
 #read9 .new9 svg{width:44px;flex:none}
 #read9 aside small{display:block;margin-top:9px}
 @media(min-width:800px){#read9{max-width:680px;margin:auto}}
+</style><style>#candidates10{margin-top:24px;scroll-margin-top:14px}
+#candidates10>h3{margin:0 0 5px}
+#candidates10>small{display:block;line-height:1.55}
+.gallery10{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;margin:16px 0}
+#read9 #candidates10 .hero10{--accent:#9a3040;display:grid;grid-template-rows:auto auto auto 1fr;align-items:stretch;gap:0;min-width:0;background:#fffdf3;border:2px solid #392239;border-radius:17px;overflow:hidden;padding:0;margin:0;box-shadow:0 3px #392239;color:#332138;font-size:13px;line-height:1.45}
+#read9 #candidates10 .f101{--accent:#254e9b}
+#read9 #candidates10 .f102{--accent:#096557}
+.portrait10{aspect-ratio:1;width:100%;background:var(--accent) var(--face10,none) var(--col) var(--row)/306% 306% no-repeat;border-bottom:2px solid #392239}
+.name10{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 9px;flex-wrap:wrap}
+.name10 strong{font-size:16px;letter-spacing:-.3px}
+.name10 b{background:var(--accent);color:white;font-size:11px;border-radius:16px;padding:3px 8px}
+.skill10,.why10{margin:0 9px;padding:8px 0 10px;border-top:1px solid #e6d4ad}
+.skill10 b,.why10 b{display:block;font-size:11px;margin-bottom:3px;color:var(--accent)}
+.skill10 div{font-weight:750}
+@media(max-width:670px){
+.gallery10{grid-template-columns:1fr;gap:14px}
+#read9 #candidates10 .hero10{grid-template-rows:auto 1fr auto;grid-template-columns:39% minmax(0,1fr);font-size:13px}
+.portrait10{grid-area:1/1/3/2;align-self:center;border:0;border-radius:11px;margin-inline-start:7px;width:calc(100% - 7px)}
+.name10{grid-area:1/2;padding:10px 9px 5px}
+.skill10{grid-area:2/2;border:0;padding:2px 0 7px}
+.why10{grid-area:3/1/4/3;padding:7px 0 10px;margin-top:6px}
+}
 </style></html>
