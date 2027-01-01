@@ -55,7 +55,7 @@ function fitMapItems(){
 }
 function mapLabels(){
  const svg=$('map'),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),scale=Math.abs(m?.a)||1;
- const font=Math.max(20,Math.min(42,12/scale)),guildFont=font+2,h=font*2+24,gap=10;
+ const font=Math.max(20,Math.min(42,12/scale)),guildFont=font+2,h=font*2+46,gap=10;
  const used=[],labels=[];const track=state.layer==='track';
  const paths=[...svg.querySelectorAll('#routes>g')].filter(g=>g.style.display!=='none'&&!g.classList.contains('inactive-route')).map(g=>g.querySelector('path')).filter(Boolean);
  const samples=paths.flatMap(p=>{const n=Math.max(4,Math.ceil(p.getTotalLength()/14));return Array.from({length:n+1},(_,i)=>p.getPointAtLength(p.getTotalLength()*i/n))});
@@ -66,17 +66,17 @@ function mapLabels(){
   const measured=(text,size)=>[...text].reduce((n,c)=>n+(/[\u3131-\uD79D]/.test(c)?size:size*.62),0);
   const w=Math.min(v.width-28,Math.max(132,measured(name,font)+24,measured(guilds,guildFont)+24));
   // Labels remain below the objective. A reserved opaque band protects them from routes and troops.
-  const candidates=[[s.x,s.y+86+h/2],[s.x,s.y+110+h/2],[s.x,s.y+62+h/2],[s.x-w*.15,s.y+86+h/2],[s.x+w*.15,s.y+86+h/2]];
+  const candidates=[86,110,62,138].flatMap(dy=>[0,-.25,.25,-.55,.55].map(dx=>[s.x+w*dx,s.y+dy+h/2]));
   let best=null;
   for(const [cx,cy] of candidates){const b={x:Math.max(v.x+14,Math.min(v.x+v.width-w-14,cx-w/2)),y:cy-h/2,width:w,height:h};
    if(b.y<v.y+14||b.y+h>v.y+v.height-14)continue;
    if(used.some(r=>b.x<r.x+r.width+gap&&b.x+w+gap>r.x&&b.y<r.y+r.height+gap&&b.y+h+gap>r.y))continue;
-   const hits=samples.filter(p=>p.x>b.x-8&&p.x<b.x+w+8&&p.y>b.y-8&&p.y<b.y+h+8).length;
+   const heads=paths.map(p=>p.getPointAtLength(p.getTotalLength()));const covered=heads.filter(p=>p.x>b.x-26&&p.x<b.x+w+26&&p.y>b.y-26&&p.y<b.y+h+26).length;const hits=covered*100000+samples.filter(p=>p.x>b.x-8&&p.x<b.x+w+8&&p.y>b.y-8&&p.y<b.y+h+8).length;
    if(!best||hits<best.hits)best={...b,hits};
   }
   if(!best)continue;used.push(best);
   const {x,y,width}=best;
-  labels.push(`<g class="map-label" data-map-label="${s.id}" data-guilds="${escape(guilds)}" transform="translate(${x},${y})"><rect width="${width}" height="${h}" rx="12" fill="#102d45" stroke="#f1fbff" stroke-width="2"/><text x="${width/2}" y="${font+3}" text-anchor="middle" fill="white" font-size="${font}" font-weight="750">${escape(name)}</text><text x="${width/2}" y="${font*2+10}" text-anchor="middle" fill="#ffe588" font-size="${guildFont}" font-weight="850">${escape(guilds)}</text></g>`);
+  labels.push(`<g class="map-label" data-map-label="${s.id}" data-guilds="${escape(guilds)}" transform="translate(${x},${y})"><rect width="${width}" height="${h}" rx="12" fill="#102d45" stroke="#f1fbff" stroke-width="2"/><text x="${width/2}" y="${font+10}" text-anchor="middle" fill="white" font-size="${font}" font-weight="750">${escape(name)}</text><text x="${width/2}" y="${font*2+28}" text-anchor="middle" fill="#ffe588" font-size="${guildFont}" font-weight="850">${escape(guilds)}</text></g>`);
  }
  $('mapLabels').innerHTML=labels.join('');
  // Reserve label bands: routes are masked behind them and unrelated troops in a band are hidden.

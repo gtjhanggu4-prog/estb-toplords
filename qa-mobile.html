@@ -3,7 +3,7 @@ const frame=document.getElementById('phone'),out=document.getElementById('report
 const sleep=n=>new Promise(r=>setTimeout(r,n));
 async function load(width,language){frame.style.width=width+'px';await new Promise(resolve=>{frame.onload=resolve;frame.src='kvk-operation.html?lang='+language+'&qa='+Date.now()});await sleep(100)}
 const doc=()=>frame.contentDocument;const click=s=>doc().querySelector(s).click();
-async function settle(){await new Promise(r=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(r)))}
+async function settle(){doc().getElementById('map').getBoundingClientRect();await sleep(20)}
 function change(s,value){const e=doc().querySelector(s);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))}
 const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
 function audit(name){const d=doc(),win=frame.contentWindow,svg=d.getElementById('map'),v=svg.viewBox.baseVal,issues=[];cases++;
