@@ -60,7 +60,7 @@ function fitMapItems(){
 }
 function mapLabels(){
  const svg=$('map'),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),scale=Math.abs(m?.a)||1;
- const font=Math.max(20,Math.min(72,12/scale)),guildFont=font+2,h=font*2+60,gap=10;
+ const font=Math.max(20,Math.min(state.overview&&state.zoom===1?56:72,12/scale)),guildFont=font+2,h=font*2+60,gap=10;
  const used=[],labels=[];const track=state.layer==='track';
  const paths=[...svg.querySelectorAll('#routes>g')].filter(g=>g.style.display!=='none'&&!g.classList.contains('inactive-route')).map(g=>g.querySelector('path')).filter(Boolean);
  const samples=paths.flatMap(p=>{const n=Math.max(4,Math.ceil(p.getTotalLength()/14));return Array.from({length:n+1},(_,i)=>p.getPointAtLength(p.getTotalLength()*i/n))});

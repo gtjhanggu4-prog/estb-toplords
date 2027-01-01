@@ -2,12 +2,13 @@
 const frame=document.getElementById('phone'),out=document.getElementById('report'),summary=document.getElementById('summary');let failures=[],cases=0;
 const sleep=n=>new Promise(r=>setTimeout(r,n));
 async function load(width,language){frame.style.width=width+'px';await new Promise(resolve=>{frame.onload=resolve;frame.src='kvk-operation.html?lang='+language+'&qa='+Date.now()});await sleep(100)}
-const doc=()=>frame.contentDocument;const click=s=>doc().querySelector(s).click();
+const doc=()=>frame.contentDocument.getElementById('kvkOperationFrame')?.contentDocument||frame.contentDocument;const click=s=>doc().querySelector(s).click();
 async function settle(){doc().getElementById('map').getBoundingClientRect();await sleep(20)}
 function change(s,value){const e=doc().querySelector(s);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))}
 const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
-function audit(name){const d=doc(),win=frame.contentWindow,svg=d.getElementById('map'),v=svg.viewBox.baseVal,issues=[];cases++;
+function audit(name){const d=doc(),win=d.defaultView,svg=d.getElementById('map'),v=svg.viewBox.baseVal,issues=[];cases++;
  if(d.documentElement.scrollWidth>win.innerWidth+1)issues.push('page horizontal overflow '+d.documentElement.scrollWidth+'/'+win.innerWidth);
+ const mapRect=svg.getBoundingClientRect(),clipRect=svg.closest('.mapCard').getBoundingClientRect();if(mapRect.left<clipRect.left-.5||mapRect.right>clipRect.right+.5)issues.push('map exceeds clipping parent');
  const labels=[...svg.querySelectorAll('.map-label')];if(v.width>1300&&labels.length!==5)issues.push('overview missing labels '+labels.length);const boxes=labels.map(g=>{const b=g.getBBox(),m=g.transform.baseVal.consolidate().matrix;return {x:b.x+m.e,y:b.y+m.f,width:b.width,height:b.height,id:g.dataset.mapLabel}});
  boxes.forEach((b,i)=>{if(b.x<v.x+4||b.y<v.y+4||b.x+b.width>v.x+v.width-4||b.y+b.height>v.y+v.height-4)issues.push('clipped label '+b.id);for(let j=i+1;j<boxes.length;j++)if(intersects(b,boxes[j]))issues.push('labels overlap '+b.id+'/'+boxes[j].id)});
  labels.forEach(g=>{const r=g.querySelector('rect').getBBox();for(const t of g.querySelectorAll('text')){const b=t.getBBox();if(b.x<r.x+1||b.y<r.y||b.x+b.width>r.x+r.width-1||b.y+b.height>r.y+r.height)issues.push('text outside badge '+g.dataset.mapLabel)}});
@@ -24,6 +25,7 @@ document.getElementById('run').onclick=async()=>{const button=document.getElemen
  click('[data-layer="track"]');for(let rank=1;rank<=10;rank++){click('[data-watch-rank="'+rank+'"]');await settle();audit(width+'/'+lang+'/pursuit '+rank)}
  click('[data-layer="all"]');click('[data-objective="ne"]');for(const threat of ['breach','retake']){click('[data-threat="'+threat+'"]');await settle();audit(width+'/'+lang+'/'+threat)}
  }
+ for(const width of [320,390]){await load(width,'ko');doc().getElementById('back').click();let ready=false;for(let k=0;k<80;k++){await sleep(100);if(doc()?.getElementById('map')){ready=true;break}}if(!ready)throw Error('Hub loading timed out');click('[data-layer="all"]');await settle();audit(width+'/hub/focus');click('#viewMode');await settle();audit(width+'/hub/overview')}
  out.textContent+='\nRESULT '+JSON.stringify({cases,failures},null,2);await load(390,'ko');click('[data-layer="all"]');await settle();
  }catch(e){out.textContent+='\nERROR '+e.stack}finally{button.disabled=false}};
 load(390,'ko');
