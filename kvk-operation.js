@@ -25,7 +25,7 @@ function defs(){return `<defs>
 <linearGradient id="steel" x2=".8" y2="1"><stop stop-color="#f9ffff"/><stop offset=".5" stop-color="#75b7dc"/><stop offset="1" stop-color="#25658f"/></linearGradient>
 <linearGradient id="gold" x2=".6" y2="1"><stop stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffd146"/><stop offset="1" stop-color="#e39626"/></linearGradient>
 <linearGradient id="wood" x2="1" y2="1"><stop stop-color="#ecbc73"/><stop offset="1" stop-color="#a56a36"/></linearGradient>
-<pattern id="hex" width="100" height="86.6" patternUnits="userSpaceOnUse"><path d="M0 43.3 25 0H75L100 43.3 75 86.6H25ZM0 43.3H-25M100 43.3H125" fill="none" stroke="#477b9b" stroke-opacity=".19" stroke-width="1.5"/></pattern>
+<mask id="nameBandMask" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000"><g id="labelMask"></g></mask><pattern id="hex" width="100" height="86.6" patternUnits="userSpaceOnUse"><path d="M0 43.3 25 0H75L100 43.3 75 86.6H25ZM0 43.3H-25M100 43.3H125" fill="none" stroke="#477b9b" stroke-opacity=".19" stroke-width="1.5"/></pattern>
 <filter id="shadow" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#163c57" flood-opacity=".24"/></filter>
 ${[['arrowBlue','#007dc5'],['arrowGold','#b47800'],['arrowTrack','#8a32cf']].map(([id,color])=>`<marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="26" markerHeight="26" refX="22" refY="13" orient="auto"><path d="M2 2 24 13 2 24 7 13Z" fill="${color}" stroke="white" stroke-width="1.5"/></marker>`).join('')}
 <symbol id="helmet" viewBox="-25 -32 50 65"><path d="M-17 13Q-24 25-14 29H15Q25 25 16 13" fill="currentColor" stroke="${outline}" stroke-width="2.5"/><path d="M-6-25Q-12-39 1-34Q16-35 8-21" fill="#f6f9ff" stroke="${outline}" stroke-width="2.5"/><path d="M-21 0Q-21-25 0-25Q21-25 21 0L17 15H-17Z" fill="currentColor" stroke="${outline}" stroke-width="3"/><path d="M-11-15Q-4-23 5-18" fill="none" stroke="#ffffff9c" stroke-width="4" stroke-linecap="round"/><path d="M-18-1H18L13 17H-13Z" fill="#173952" stroke="${outline}" stroke-width="2"/><path d="M-9 3V11M0 3V12M9 3V11" stroke="#d8f4ff" stroke-width="2.5"/><path d="M-22-1H22" stroke="${outline}" stroke-width="4" stroke-linecap="round"/></symbol>
@@ -38,19 +38,61 @@ function routePath(d,kind,width=7,extra=''){
  return `<g class="${active?'':'inactive-route'}" data-route="${kind}" ${extra}><path d="${d}" fill="none" stroke="#ffffffdf" stroke-width="${width+4}" stroke-linecap="round"/><path class="${active?'route-arrow':''} ${kind==='track'?'track-arrow':''}" d="${d}" fill="none" stroke="${colors[kind]}" stroke-width="${width}" stroke-linecap="round" marker-end="url(#${heads[kind]})"/></g>`
 }
 function viewBox(){
- const angle=(state.watchRank-1)/10*Math.PI*2+Math.max(0,state.time)*.003;const focus=state.layer==='track'?{x:500+Math.cos(angle)*416,y:399+Math.sin(angle)*310}:SITES.find(s=>s.id===state.site),z=state.overview?state.zoom:Math.max(1.9,state.zoom),vw=1000/z,vh=800/z;
- return [Math.max(0,Math.min(1000-vw,focus.x-vw/2)),Math.max(0,Math.min(800-vh,focus.y-vh/2)),vw,vh];
+ const angle=(state.watchRank-1)/10*Math.PI*2+Math.max(0,state.time)*.003;
+ const focus=state.layer==='track'?{x:500+Math.cos(angle)*465,y:399+Math.sin(angle)*370}:SITES.find(s=>s.id===state.site);
+ if(state.overview&&state.zoom===1)return [-25,-30,1050,860];
+ const z=state.overview?state.zoom:Math.max(1.9,state.zoom),w=Math.max(460,1000/z),h=Math.max(460,800/z);
+ return [focus.x-w/2,focus.y-(state.layer==='track'?0:25)-h/2,w,h];
+}
+// Hide whole offscreen items rather than leaving cropped names or arrowheads at the edge.
+function fitMapItems(){
+ const svg=$('map'),v=svg.viewBox.baseVal,margin=18;
+ const inside=(b,pad=0)=>b.x-pad>=v.x+margin&&b.y-pad>=v.y+margin&&b.x+b.width+pad<=v.x+v.width-margin&&b.y+b.height+pad<=v.y+v.height-margin;
+ for(const el of svg.querySelectorAll('#routes>g,#units>g,.compass')){
+  const b=el.getBBox();if(el.parentNode.id==='units'){const m=el.transform.baseVal.consolidate()?.matrix;if(m){b.x+=m.e;b.y+=m.f}}
+  el.style.display=inside(b,el.parentNode.id==='routes'?26:4)?'':'none';
+ }
+}
+function mapLabels(){
+ const svg=$('map'),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),scale=Math.abs(m?.a)||1;
+ const font=Math.max(20,Math.min(42,12/scale)),guildFont=font+2,h=font*2+24,gap=10;
+ const used=[],labels=[];const track=state.layer==='track';
+ const paths=[...svg.querySelectorAll('#routes>g')].filter(g=>g.style.display!=='none'&&!g.classList.contains('inactive-route')).map(g=>g.querySelector('path')).filter(Boolean);
+ const samples=paths.flatMap(p=>{const n=Math.max(4,Math.ceil(p.getTotalLength()/14));return Array.from({length:n+1},(_,i)=>p.getPointAtLength(p.getTotalLength()*i/n))});
+ const visible=s=>s.x-64>v.x&&s.x+64<v.x+v.width&&s.y-64>v.y&&s.y+64<v.y+v.height;
+ const list=SITES.filter(visible).sort((a,b)=>(a.id===state.site?-1:0)-(b.id===state.site?-1:0));
+ for(const s of list){
+  const name=siteName(s),guilds=s.id==='sw'?L('지원 연합','Support allies'):s.guilds.join(' · ');
+  const measured=(text,size)=>[...text].reduce((n,c)=>n+(/[\u3131-\uD79D]/.test(c)?size:size*.62),0);
+  const w=Math.min(v.width-28,Math.max(132,measured(name,font)+24,measured(guilds,guildFont)+24));
+  // Labels remain below the objective. A reserved opaque band protects them from routes and troops.
+  const candidates=[[s.x,s.y+86+h/2],[s.x,s.y+110+h/2],[s.x,s.y+62+h/2],[s.x-w*.15,s.y+86+h/2],[s.x+w*.15,s.y+86+h/2]];
+  let best=null;
+  for(const [cx,cy] of candidates){const b={x:Math.max(v.x+14,Math.min(v.x+v.width-w-14,cx-w/2)),y:cy-h/2,width:w,height:h};
+   if(b.y<v.y+14||b.y+h>v.y+v.height-14)continue;
+   if(used.some(r=>b.x<r.x+r.width+gap&&b.x+w+gap>r.x&&b.y<r.y+r.height+gap&&b.y+h+gap>r.y))continue;
+   const hits=samples.filter(p=>p.x>b.x-8&&p.x<b.x+w+8&&p.y>b.y-8&&p.y<b.y+h+8).length;
+   if(!best||hits<best.hits)best={...b,hits};
+  }
+  if(!best)continue;used.push(best);
+  const {x,y,width}=best;
+  labels.push(`<g class="map-label" data-map-label="${s.id}" data-guilds="${escape(guilds)}" transform="translate(${x},${y})"><rect width="${width}" height="${h}" rx="12" fill="#102d45" stroke="#f1fbff" stroke-width="2"/><text x="${width/2}" y="${font+3}" text-anchor="middle" fill="white" font-size="${font}" font-weight="750">${escape(name)}</text><text x="${width/2}" y="${font*2+10}" text-anchor="middle" fill="#ffe588" font-size="${guildFont}" font-weight="850">${escape(guilds)}</text></g>`);
+ }
+ $('mapLabels').innerHTML=labels.join('');
+ // Reserve label bands: routes are masked behind them and unrelated troops in a band are hidden.
+ $('labelMask').innerHTML=`<rect x="-1000" y="-1000" width="3000" height="3000" fill="white"/>`+used.map(b=>`<rect x="${b.x-5}" y="${b.y-5}" width="${b.width+10}" height="${b.height+10}" rx="12" fill="black"/>`).join('');
+ for(const el of svg.querySelectorAll('#units>g')){if(el.style.display==='none')continue;const b=el.getBBox(),t=el.transform.baseVal.consolidate()?.matrix;if(!t)continue;const r={x:b.x+t.e,y:b.y+t.f,width:b.width,height:b.height};if(used.some(a=>r.x<a.x+a.width+4&&r.x+r.width>a.x-4&&r.y<a.y+a.height+4&&r.y+r.height>a.y-4))el.style.display='none'}
 }
 function staticMap(){
-const svg=$('map');svg.innerHTML=`<title id="svgTitle">${L('29서버 KvK 작전 지도','Server 29 KvK operation map')}</title><desc id="svgDesc">${L('중앙 도성과 네 방향 발리스타. ESTB만 도성과 북동 위쪽에 배치. 파란 투구는 점령대, 금색은 외곽 보호대, 빨강은 상대.','Capital at center, four ballistas. Only ESTB stages north of Capital and NE. Blue captures, gold protects, red is enemy.')}</desc>${defs()}<g id="zoomLayer"><rect width="1000" height="800" fill="url(#ice)"/><rect width="1000" height="800" fill="url(#hex)"/><ellipse cx="500" cy="400" rx="480" ry="380" fill="url(#wash)"/>
+const svg=$('map');svg.innerHTML=`<title id="svgTitle">${L('29서버 KvK 작전 지도','Server 29 KvK operation map')}</title><desc id="svgDesc">${L('중앙 도성과 네 방향 발리스타. ESTB만 도성과 북동 위쪽에 배치. 파란 투구는 점령대, 금색은 외곽 보호대, 빨강은 상대.','Capital at center, four ballistas. Only ESTB stages north of Capital and NE. Blue captures, gold protects, red is enemy.')}</desc>${defs()}<g id="zoomLayer"><rect x="-600" y="-600" width="2200" height="2200" fill="url(#ice)"/><rect x="-600" y="-600" width="2200" height="2200" fill="url(#hex)"/><ellipse cx="500" cy="400" rx="480" ry="380" fill="url(#wash)"/>
 <path d="M105 150Q500-115 892 151L968 410Q883 706 500 756Q123 706 32 410Z" fill="#bcecf53b" stroke="#f8ffffbc" stroke-width="5"/>
 <path d="M150 172Q500-48 850 172L916 410Q828 660 500 710Q172 660 84 410Z" fill="none" stroke="#2378a3" stroke-opacity=".6" stroke-dasharray="12 12" stroke-width="3"/>
 <path d="m80 675 75-25 42 46 42-7M810 80 28 32 63-9M46 278 29 20-9 34M871 733l-45-17-30 14" fill="none" stroke="#effcff" stroke-width="4" opacity=".7"/>
 <path d="M500 400 746 220M500 400 254 220M500 400 746 578M500 400 254 578" stroke="#568eb1" stroke-width="2" stroke-dasharray="5 7" opacity=".35"/>
-<g transform="translate(930,60)"><path d="M0-25 12 10 0 3-12 10Z" fill="#163952" stroke="white" stroke-width="2"/><text text-anchor="middle" y="32" fill="#12344c" font-size="16" font-weight="900">N</text></g>
-${pill(500,70,L('도성 영역','CAPITAL ZONE'),'#daeff5','#245273',14)}
-<g id="sites">${SITES.map(s=>`<g class="site" tabindex="0" role="button" aria-label="${escape(siteName(s))}" data-site="${s.id}"><circle class="focusring" cx="${s.x}" cy="${s.y}" r="80" fill="#efffff4a" stroke="#ffffffad" stroke-width="2"/><circle cx="${s.x}" cy="${s.y}" r="68" fill="${s.id==='cap'?'#ffd14a33':'#258edc1c'}"/><use href="#${s.id==='cap'?'capital':'ballista'}" x="${s.x-65}" y="${s.y-65}" width="130" height="130" filter="url(#shadow)"/>${pill(s.x,s.y+76,siteName(s))}${pill(s.x,s.y+111,s.id==='sw'?L('지원 연합','SUPPORT'):s.guilds.join(' · '),'#e8f7ff','#15324b',24)}</g>`).join('')}</g>
-<g id="routes"></g><g id="units"></g><g id="alerts"></g></g>`;
+<g class="compass" transform="translate(930,60)"><path d="M0-25 12 10 0 3-12 10Z" fill="#163952" stroke="white" stroke-width="2"/><text text-anchor="middle" y="32" fill="#12344c" font-size="16" font-weight="900">N</text></g>
+
+<g id="sites">${SITES.map(s=>`<g class="site" tabindex="0" role="button" aria-label="${escape(siteName(s))}" data-site="${s.id}"><circle class="focusring" cx="${s.x}" cy="${s.y}" r="80" fill="#efffff4a" stroke="#ffffffad" stroke-width="2"/><circle cx="${s.x}" cy="${s.y}" r="68" fill="${s.id==='cap'?'#ffd14a33':'#258edc1c'}"/><use href="#${s.id==='cap'?'capital':'ballista'}" x="${s.x-65}" y="${s.y-65}" width="130" height="130" filter="url(#shadow)"/></g>`).join('')}</g>
+<g id="routes" mask="url(#nameBandMask)"></g><g id="units"></g><g id="alerts"></g><g id="mapLabels"></g></g>`;
 svg.querySelectorAll('[data-site]').forEach(el=>{const select=()=>{state.site=el.dataset.site;renderBrief();draw()};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
 }
 function helmet(x,y,color,scale=1,txt='',selected=false){return `<g transform="translate(${x},${y})">${selected?'<circle cy="-3" r="30" fill="#ffffff55" stroke="#fff" stroke-width="4"/>':''}<use href="#helmet" x="${-25*scale}" y="${-32*scale}" width="${50*scale}" height="${65*scale}" style="color:${color}" filter="url(#shadow)"/>${txt?`<text text-anchor="middle" y="${35*scale}" class="label" font-size="19">${escape(txt)}</text>`:''}</g>`}
@@ -67,28 +109,25 @@ for(const [i,s] of SITES.entries()){
  if(ph>=1)routes.push(routePath(`M${s.x-132},${s.y+6} C${s.x-156},${s.y-188} ${s.x+156},${s.y-188} ${s.x+132},${s.y+6}`,'defense',8));
 
  gold.forEach((p,j)=>{let x=lerp(p[0],p[0]+(ph===3?Math.sin(time*.04+i+j)*10:0),progress),y=lerp(i<3?-70:870,p[1],progress);if(state.threat!=='none'&&ph>=2){const r=s.id===state.site?smooth((time-5)/25):state.threat==='retake'&&j===0?smooth((time-20)/45):0;x=lerp(x,chosen.x+(i%2?110:-110),r);y=lerp(y,chosen.y-70+(j?75:0),r)}if(ph>=2&&state.threat!=='none'&&(s.id===state.site||state.threat==='retake'&&j===0))routes.push(routePath(`M${p[0]},${p[1]} Q${(p[0]+x)/2},${Math.min(p[1],y)-40} ${x},${y}`,'defense',7));units.push(helmet(x,y,'#ffcf50',.98,j===0?'27+':'',my&&state.level>=27&&!state.rank&&j===0))});
- if(ph>=2){const color=state.threat==='retake'&&s.id===state.site&&time<65?'#ff586c':'#168c83';alerts.push(pill(s.x,s.y-64,state.threat==='retake'&&s.id===state.site&&time<65?L('탈환 집결','RALLY TO RETAKE'):L('점령·유지','CAPTURE / HOLD'),color,'white',12))}
  if(s.id===state.site)alerts.push(`<circle cx="${s.x}" cy="${s.y}" r="85" fill="none" stroke="#ffcf4b" stroke-width="4" stroke-dasharray="7 6"/>`);
 }
-if(ph>=1){alerts.push(pill(501,200,L('ESTB ↓ 도성 위쪽','ESTB ↓ NORTH'),'#087dc5','white',13));alerts.push(pill(749,55,L('ESTB ↓ 북동 위쪽','ESTB ↓ NORTH'),'#087dc5','white',13));routes.push(routePath('M500 213V275','capture',8))}
 // Matching rank pairs follow the same curved perimeter lane; arrows point ally → enemy.
 if(ph>=1)for(let r=1;r<=10;r++){
  const angle=(r-1)/10*Math.PI*2+Math.max(0,time)*.003,lag=angle-.14;
- const ex=500+Math.cos(angle)*438,ey=399+Math.sin(angle)*326;
- const ax=500+Math.cos(lag)*398,ay=399+Math.sin(lag)*294;
+ const ex=500+Math.cos(angle)*480,ey=399+Math.sin(angle)*385;
+ const ax=500+Math.cos(lag)*450,ay=399+Math.sin(lag)*355;
  const cx=(ax+ex)/2-Math.sin(angle)*28,cy=(ay+ey)/2+Math.cos(angle)*28,tx=lerp(ex,ax,.3),ty=lerp(ey,ay,.3);
  routes.push(routePath(`M${ax},${ay} Q${cx},${cy} ${tx},${ty}`,'track',state.rank===r||state.layer==='track'&&state.watchRank===r?10:7,`data-rank="${r}"`));
  units.push(helmet(ex,ey,'#ff6373',.66,String(r)));
  units.push(helmet(ax,ay,'#ffcf50',.72,String(r),state.rank===r||state.layer==='track'&&state.watchRank===r));
 }
-if(ph>=1&&time<0){const enemyLevel=Math.max(1,state.level-2);alerts.push(pill(500,766,(state.level<3?L('적 이동을 감시하고 거점 선점 준비','Watch enemy movement; prepare to stage'):L(`이동 목표: 적 Lv.${Math.max(1,state.level-3)}~${enemyLevel}`,`Stage near enemy Lv.${Math.max(1,state.level-3)}–${enemyLevel}`)),'#862f45','white',14));units.push(helmet(542,699,'#ff6373',.7));units.push(helmet(493,705,'#ffcf50',.7));routes.push(routePath('M478 706H534','defense',7))}
-if(state.threat!=='none'&&ph>=2){const a=chosen;const tx=state.threat==='retake'?a.x:a.x+105;const ty=state.threat==='retake'?a.y-18:a.y-70;units.push(helmet(tx,ty,'#ff6373',.95,L('상대','ENEMY')));alerts.push(pill(a.x,a.y-146,state.threat==='retake'?L('전 길드 집결 탈환 지원','ALL GUILDS: RALLY SUPPORT'):L('외곽 보호대 → 거점 보강','PERIMETER → REINFORCE'),'#ac3855','white',13));}
-if(ph===0)alerts.push(`<g><rect x="230" y="321" width="540" height="120" rx="22" fill="#102c43ee" stroke="#98d7ee" stroke-width="2"/><text x="500" y="368" text-anchor="middle" fill="#ffd45a" font-weight="850" font-size="26">${L('개전 5분 전 이동','MOVE AT T−05:00')}</text><text x="500" y="405" text-anchor="middle" fill="#fff" font-size="19">${L('상대 선배치 발견 시 즉시 이동','Enemy deploys early? Move immediately.')}</text></g>`);
-$('routes').innerHTML=routes.join('');$('units').innerHTML=units.join('');$('alerts').innerHTML=alerts.join('');
+if(state.threat!=='none'&&ph>=2){const a=chosen;const tx=state.threat==='retake'?a.x:a.x+105;const ty=state.threat==='retake'?a.y-18:a.y-70;units.push(helmet(tx,ty,'#ff6373',.95));}
+
+$('routes').innerHTML=routes.join('');$('units').innerHTML=units.join('');$('alerts').innerHTML=alerts.join('');fitMapItems();mapLabels();
 const seconds=Math.round(Math.abs(time)),sign=time<0?'−':'+';$('clock').textContent=`${sign}${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
 $('timeline').value=Math.round(time);
  document.querySelectorAll('[data-objective]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.objective===state.site)));
- $('focusTitle').textContent=state.layer==='track'?L(`상위 10명 · ${state.watchRank}위 추적`,`Top 10 · Pursuit #${state.watchRank}`):siteName(chosen);$('focusGuilds').textContent=state.layer==='track'?L(`아군 ${state.watchRank}위 → 상대 ${state.watchRank}위`,`Ally #${state.watchRank} → Enemy #${state.watchRank}`):chosen.id==='sw'?L('지원 연합 · 도성 지원','Support allies · Capital relief'):chosen.guilds.join(' · ');
+ $('focusTitle').textContent=state.layer==='track'?L(`상위 10명 · ${state.watchRank}위 추적`,`Top 10 · Pursuit #${state.watchRank}`):siteName(chosen);$('focusGuilds').textContent=state.layer==='track'?L(`아군 ${state.watchRank}위 → 상대 ${state.watchRank}위`,`Ally #${state.watchRank} → Enemy #${state.watchRank}`):chosen.id==='sw'?L('지원 연합 · 도성 지원','Support allies · Capital relief'):chosen.guilds.join(' · ')+(chosen.guilds.length===1&&chosen.guilds[0]==='ESTB'?L(' · 위쪽 배치',' · stage north'):'');
  $('viewMode').textContent=state.overview?L('거점 확대','Focus view'):L('전체 지도','Overview');
 document.querySelectorAll('[data-step]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===ph)));
 }
@@ -112,8 +151,8 @@ function render(){
  $('title').textContent=L('연합 거점 선점 작전','Allied Objective Control');$('subtitle').textContent=L('거점은 함께 지키고, 상대 랭커는 전담 견제합니다.','Capture together. Protect teammates. Track enemy ranks.');$('badge').textContent=L('서버 승리 우선','SERVER VICTORY FIRST');
  $('guildLabel').textContent=L('내 길드','My guild');$('levelLabel').textContent=L('내 본성 레벨','My Castle level');$('rankLabel').textContent=L('서버 내 전투력 순위','Server power rank');$('arrivalLabel').textContent=L('상대 배치 상황','Enemy deployment');
  $('guild').innerHTML=GUILDS.map(g=>`<option${g===state.guild?' selected':''}>${g}</option>`).join('');$('level').value=state.level;
- $('rank').innerHTML=`<option value="0">${L('상위 10명 외','Outside top 10')}</option>`+Array.from({length:10},(_,i)=>`<option value="${i+1}">${L(`${i+1}위 → 상대 ${i+1}위`,`#${i+1} → Enemy #${i+1}`)}</option>`).join('');$('rank').value=state.rank;
- $('arrival').innerHTML=`<option value="normal">${L('정상 · 개전 5분 전 이동','Normal · move at T−05:00')}</option><option value="early">${L('조기 배치 · 6분 전 즉시 이동','Early · move now at T−06:00')}</option>`;$('arrival').value=state.arrival;
+ $('rank').innerHTML=`<option value="0">${L('상위 10명 외','Outside top 10')}</option>`+Array.from({length:10},(_,i)=>`<option value="${i+1}">${L(`${i+1}위 → ${i+1}위`,`#${i+1} → #${i+1}`)}</option>`).join('');$('rank').value=state.rank;
+ $('arrival').innerHTML=`<option value="normal">${L('개전 5분 전','T−05:00')}</option><option value="early">${L('선배치 시 즉시','Early → now')}</option>`;$('arrival').value=state.arrival;
  $('mapTitle').textContent=L('작전 지도 · 선택 거점을 중심으로 확대','Tactical map · zoom into selected objective');$('reset').textContent=L('처음으로','Reset');$('timelineLabel').textContent=L('작전 시간','Operation timeline');
  $('legend').innerHTML=[['#72dcff',L('파랑 화살표 · 27 미만 점령','Blue arrows · Below Lv27 captures')],['#ffdb66',L('금색 화살표 · 27 이상 외곽 방어','Gold arrows · Lv27+ perimeter defense')],['#dfb1ff',L('보라 화살표 · 상위 10명 추적','Purple arrows · Top-10 pursuit')]].map(([c,t])=>`<span><b class="arrowGlyph" style="color:${c}">→</b>${t}</span>`).join('');
  $('objectiveNav').innerHTML=SITES.map(s=>`<button data-objective="${s.id}" aria-pressed="false"><span>${siteName(s)}</span><b>${s.id==='sw'?L('지원 연합','Support allies'):s.guilds.join(' · ')}</b></button>`).join('');
@@ -159,4 +198,5 @@ function notifyHeight(){if(window.parent!==window)window.parent.postMessage({typ
 new ResizeObserver(()=>notifyHeight()).observe(document.body);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.playing)pause()});
 window.addEventListener('pagehide',pause);render();
+let mapWidth=0,mapHeight=0;new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(Math.abs(width-mapWidth)>.5||Math.abs(height-mapHeight)>.5){mapWidth=width;mapHeight=height;draw()}}).observe($('map').parentElement);
 })();

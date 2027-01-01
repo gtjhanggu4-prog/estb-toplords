@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S29 · Mobile viewport QA</title><style>*{box-sizing:border-box}body{margin:0;padding:20px;background:#071c31;color:white;font:15px/1.5 system-ui}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button,select{padding:10px;background:#23405a;border:1px solid #6386a2;border-radius:8px;color:white;font:inherit}main{display:flex;gap:24px;align-items:start;margin-top:20px}.phone{flex:none;border:8px solid #34485c;border-radius:26px;overflow:hidden;width:max-content}iframe{display:block;border:0;width:390px;height:844px;background:#081b30}#report{max-height:86vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;min-width:200px}a{color:#8de4ff}.bad{color:#ff8c9c}.good{color:#a8f0c4}@media(max-width:800px){main{flex-direction:column}}</style></head><body><header><b>Mobile layout QA</b><label>Width <select id="width"><option>320</option><option>360</option><option selected>390</option><option>430</option></select></label><label>Language <select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label><button id="reload">Load</button><button id="audit">Audit this view</button><button id="run">Run mobile checks</button><a href="brick.html#capital">Guild Hall</a></header><main><div class="phone"><iframe id="phone" title="Mobile viewport"></iframe></div><div><h2 id="summary">Ready</h2><pre id="report"></pre></div></main><script>
+const frame=document.getElementById('phone'),out=document.getElementById('report'),summary=document.getElementById('summary');let failures=[],cases=0;
+const sleep=n=>new Promise(r=>setTimeout(r,n));
+async function load(width,language){frame.style.width=width+'px';await new Promise(resolve=>{frame.onload=resolve;frame.src='kvk-operation.html?lang='+language+'&qa='+Date.now()});await sleep(100)}
+const doc=()=>frame.contentDocument;const click=s=>doc().querySelector(s).click();
+async function settle(){await new Promise(r=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(r)))}
+function change(s,value){const e=doc().querySelector(s);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))}
+const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+function audit(name){const d=doc(),win=frame.contentWindow,svg=d.getElementById('map'),v=svg.viewBox.baseVal,issues=[];cases++;
+ if(d.documentElement.scrollWidth>win.innerWidth+1)issues.push('page horizontal overflow '+d.documentElement.scrollWidth+'/'+win.innerWidth);
+ const labels=[...svg.querySelectorAll('.map-label')];const boxes=labels.map(g=>{const b=g.getBBox(),m=g.transform.baseVal.consolidate().matrix;return {x:b.x+m.e,y:b.y+m.f,width:b.width,height:b.height,id:g.dataset.mapLabel}});
+ boxes.forEach((b,i)=>{if(b.x<v.x+4||b.y<v.y+4||b.x+b.width>v.x+v.width-4||b.y+b.height>v.y+v.height-4)issues.push('clipped label '+b.id);for(let j=i+1;j<boxes.length;j++)if(intersects(b,boxes[j]))issues.push('labels overlap '+b.id+'/'+boxes[j].id)});
+ labels.forEach(g=>{const r=g.querySelector('rect').getBBox();for(const t of g.querySelectorAll('text')){const b=t.getBBox();if(b.x<r.x+1||b.y<r.y||b.x+b.width>r.x+r.width-1||b.y+b.height>r.y+r.height)issues.push('text outside badge '+g.dataset.mapLabel)}});
+ for(const g of svg.querySelectorAll('#routes>g')){if(g.style.display==='none'||g.classList.contains('inactive-route'))continue;const p=g.querySelector('path'),b=p.getBBox();if(b.x-26<v.x||b.y-26<v.y||b.x+b.width+26>v.x+v.width||b.y+b.height+26>v.y+v.height)issues.push('clipped arrow '+g.dataset.route);const end=p.getPointAtLength(p.getTotalLength());if(boxes.some(b=>end.x>b.x-22&&end.x<b.x+b.width+22&&end.y>b.y-22&&end.y<b.y+b.height+22))issues.push('arrowhead covered '+g.dataset.route)}
+ const activeWatch=d.querySelector('[data-watch-rank][aria-pressed="true"]');if(!d.getElementById('trackingPairs').hidden&&activeWatch){const arrow=d.querySelector('[data-rank="'+activeWatch.dataset.watchRank+'"]');if(!arrow||arrow.style.display==='none')issues.push('selected pursuit arrow hidden')}
+ if(issues.length)failures.push({name,issues});out.textContent+=(issues.length?'FAIL ':'PASS ')+name+(issues.length?' | '+issues.join('; '):'')+'\n';summary.textContent=cases+' cases / '+failures.length+' failed';summary.className=failures.length?'bad':'good';return issues;
+}
+document.getElementById('reload').onclick=()=>load(document.getElementById('width').value,document.getElementById('language').value);
+document.getElementById('audit').onclick=()=>audit('manual '+frame.style.width);
+document.getElementById('run').onclick=async()=>{const button=document.getElementById('run');button.disabled=true;failures=[];cases=0;out.textContent='';try{
+ for(const width of [320,360,390,430])for(const lang of ['ko','en']){await load(width,lang);click('[data-layer="all"]');await settle();audit(width+'/'+lang+'/initial focus');click('#viewMode');await settle();audit(width+'/'+lang+'/overview');
+ for(const id of ['cap','ne','nw','se','sw']){click('[data-objective="'+id+'"]');click('#viewMode');await settle();audit(width+'/'+lang+'/focus '+id);click('#zoomIn');await settle();audit(width+'/'+lang+'/zoom '+id);click('#viewMode')}
+ click('[data-layer="track"]');for(let rank=1;rank<=10;rank++){click('[data-watch-rank="'+rank+'"]');await settle();audit(width+'/'+lang+'/pursuit '+rank)}
+ click('[data-layer="all"]');click('[data-objective="ne"]');for(const threat of ['breach','retake']){click('[data-threat="'+threat+'"]');await settle();audit(width+'/'+lang+'/'+threat)}
+ }
+ out.textContent+='\nRESULT '+JSON.stringify({cases,failures},null,2);await load(390,'ko');click('[data-layer="all"]');await settle();
+ }catch(e){out.textContent+='\nERROR '+e.stack}finally{button.disabled=false}};
+load(390,'ko');
+</script></body></html>
