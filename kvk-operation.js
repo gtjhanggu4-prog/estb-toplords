@@ -37,10 +37,15 @@ function routePath(d,kind,width=7,extra=''){
  const active=state.layer==='all'||state.layer===kind;
  return `<g class="${active?'':'inactive-route'}" data-route="${kind}" ${extra}><path d="${d}" fill="none" stroke="#ffffffdf" stroke-width="${width+4}" stroke-linecap="round"/><path class="${active?'route-arrow':''} ${kind==='track'?'track-arrow':''}" d="${d}" fill="none" stroke="${colors[kind]}" stroke-width="${width}" stroke-linecap="round" marker-end="url(#${heads[kind]})"/></g>`
 }
+function pursuitPosition(rank,time){
+ const left=rank<=5,lane=(rank-1)%5,drift=Math.sin(Math.max(0,time)*.025+rank)*18;
+ const ey=40+lane*166+drift,ay=ey-12;
+ return {ex:left?-120:1120,ey,ax:left?-55:1055,ay};
+}
 function viewBox(){
- const angle=(state.watchRank-1)/10*Math.PI*2+Math.max(0,state.time)*.003;
- const focus=state.layer==='track'?{x:500+Math.cos(angle)*465,y:399+Math.sin(angle)*370}:SITES.find(s=>s.id===state.site);
- if(state.overview&&state.zoom===1)return [-25,-30,1050,860];
+ const pair=pursuitPosition(state.watchRank,state.time);
+ const focus=state.layer==='track'?{x:(pair.ex+pair.ax)/2,y:(pair.ey+pair.ay)/2}:SITES.find(s=>s.id===state.site);
+ if(state.overview&&state.zoom===1)return [-200,-70,1400,940];
  const z=state.overview?state.zoom:Math.max(1.9,state.zoom),w=Math.max(460,1000/z),h=Math.max(460,800/z);
  return [focus.x-w/2,focus.y-(state.layer==='track'?0:25)-h/2,w,h];
 }
@@ -55,7 +60,7 @@ function fitMapItems(){
 }
 function mapLabels(){
  const svg=$('map'),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),scale=Math.abs(m?.a)||1;
- const font=Math.max(20,Math.min(42,12/scale)),guildFont=font+2,h=font*2+46,gap=10;
+ const font=Math.max(20,Math.min(72,12/scale)),guildFont=font+2,h=font*2+46,gap=10;
  const used=[],labels=[];const track=state.layer==='track';
  const paths=[...svg.querySelectorAll('#routes>g')].filter(g=>g.style.display!=='none'&&!g.classList.contains('inactive-route')).map(g=>g.querySelector('path')).filter(Boolean);
  const samples=paths.flatMap(p=>{const n=Math.max(4,Math.ceil(p.getTotalLength()/14));return Array.from({length:n+1},(_,i)=>p.getPointAtLength(p.getTotalLength()*i/n))});
@@ -113,10 +118,8 @@ for(const [i,s] of SITES.entries()){
 }
 // Matching rank pairs follow the same curved perimeter lane; arrows point ally → enemy.
 if(ph>=1)for(let r=1;r<=10;r++){
- const angle=(r-1)/10*Math.PI*2+Math.max(0,time)*.003,lag=angle-.14;
- const ex=500+Math.cos(angle)*480,ey=399+Math.sin(angle)*385;
- const ax=500+Math.cos(lag)*450,ay=399+Math.sin(lag)*355;
- const cx=(ax+ex)/2-Math.sin(angle)*28,cy=(ay+ey)/2+Math.cos(angle)*28,tx=lerp(ex,ax,.3),ty=lerp(ey,ay,.3);
+ const {ex,ey,ax,ay}=pursuitPosition(r,time);
+ const cx=(ax+ex)/2,cy=(ay+ey)/2-20,tx=lerp(ex,ax,.3),ty=lerp(ey,ay,.3);
  routes.push(routePath(`M${ax},${ay} Q${cx},${cy} ${tx},${ty}`,'track',state.rank===r||state.layer==='track'&&state.watchRank===r?10:7,`data-rank="${r}"`));
  units.push(helmet(ex,ey,'#ff6373',.66,String(r)));
  units.push(helmet(ax,ay,'#ffcf50',.72,String(r),state.rank===r||state.layer==='track'&&state.watchRank===r));
