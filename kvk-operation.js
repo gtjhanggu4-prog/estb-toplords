@@ -71,7 +71,7 @@ function mapLabels(){
   const measured=(text,size)=>[...text].reduce((n,c)=>n+(/[\u3131-\uD79D]/.test(c)?size:size*.62),0);
   const w=Math.min(v.width-28,Math.max(132,measured(name,font)+24,measured(guilds,guildFont)+24));
   // Labels remain below the objective. A reserved opaque band protects them from routes and troops.
-  const candidates=[86,110,62,138].flatMap(dy=>[0,-.25,.25,-.55,.55].map(dx=>[s.x+w*dx,s.y+dy+h/2]));
+  const candidates=[86,110,62,138].flatMap(dy=>[0,-.04,.04,-.08,.08,-.12,.12,-.16,.16,-.25,.25,-.55,.55].map(dx=>[s.x+w*dx,s.y+dy+h/2]));
   let best=null;
   for(const [cx,cy] of candidates){const b={x:Math.max(v.x+14,Math.min(v.x+v.width-w-14,cx-w/2)),y:cy-h/2,width:w,height:h};
    if(b.y<v.y+14||b.y+h>v.y+v.height-14)continue;
