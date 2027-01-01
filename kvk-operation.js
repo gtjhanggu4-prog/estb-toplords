@@ -49,13 +49,13 @@ const lowSpots=(s)=>s.id==='cap'?[[s.x-30,s.y-99],[s.x+30,s.y-99]]:s.id==='ne'?[
 const goldSpots=(s)=>s.id==='cap'?[[s.x-87,s.y-154],[s.x+84,s.y-154]]:s.id==='ne'?[[s.x-98,s.y-151],[s.x+80,s.y-148]]:s.id==='nw'?[[s.x-110,s.y+35],[s.x+102,s.y-100]]:s.id==='se'?[[s.x+110,s.y+15],[s.x-104,s.y-90]]:[[s.x-113,s.y+20],[s.x+104,s.y-96]];
 function draw(){
 const time=state.time,ph=phase(),progress=smooth((time-startTime())/45),capture=smooth(time/20),units=[],routes=[],alerts=[];
-$('zoomLayer').style.transform=`scale(${state.zoom})`;
+const focus=SITES.find(s=>s.id===state.site);const vw=1000/state.zoom,vh=800/state.zoom;const vx=Math.max(0,Math.min(1000-vw,focus.x-vw/2)),vy=Math.max(0,Math.min(800-vh,focus.y-vh/2));$('map').setAttribute('viewBox',`${vx} ${vy} ${vw} ${vh}`);
 const chosen=SITES.find(s=>s.id===state.site);const mySite=assigned();
 for(const [i,s] of SITES.entries()){
  const my=s.id===mySite||state.guild==='ESTB'&&s.id==='cap';
  const low=lowSpots(s),gold=goldSpots(s);
  low.forEach((p,j)=>{const dest=[lerp(p[0],s.x+(j?20:-20),capture),lerp(p[1],s.y-20,capture)];const origin=[p[0],i<3?-35:835];const x=lerp(origin[0],dest[0],progress),y=lerp(origin[1],dest[1],progress);units.push(helmet(x,y,'#2fb5f5',.76,j===0?'<27':'',my&&state.level<27&&!state.rank&&j===0));if(ph===1)routes.push(`<path d="M${p[0]},${p[1]+22} L${s.x+(j?18:-18)},${s.y-47}" stroke="#0785d2" stroke-width="4" marker-end="url(#arrowBlue)" opacity=".75"/>`)});
- gold.forEach((p,j)=>{let x=lerp(p[0],p[0]+(ph===3?Math.sin(time*.04+i+j)*10:0),progress),y=lerp(i<3?-70:870,p[1],progress);if(state.threat!=='none'&&ph>=2){const r=s.id===state.site?smooth((time-5)/25):state.threat==='retake'?smooth((time-20)/45):0;x=lerp(x,chosen.x+(i%2?110:-110),r);y=lerp(y,chosen.y-70+(j?75:0),r)}units.push(helmet(x,y,'#ffcf50',.83,j===0?'27+':'',my&&state.level>=27&&!state.rank&&j===0))});
+ gold.forEach((p,j)=>{let x=lerp(p[0],p[0]+(ph===3?Math.sin(time*.04+i+j)*10:0),progress),y=lerp(i<3?-70:870,p[1],progress);if(state.threat!=='none'&&ph>=2){const r=s.id===state.site?smooth((time-5)/25):state.threat==='retake'&&j===0?smooth((time-20)/45):0;x=lerp(x,chosen.x+(i%2?110:-110),r);y=lerp(y,chosen.y-70+(j?75:0),r)}units.push(helmet(x,y,'#ffcf50',.83,j===0?'27+':'',my&&state.level>=27&&!state.rank&&j===0))});
  if(ph>=2){const color=state.threat==='retake'&&s.id===state.site&&time<65?'#ff586c':'#168c83';alerts.push(pill(s.x,s.y-64,state.threat==='retake'&&s.id===state.site&&time<65?L('탈환 집결','RALLY TO RETAKE'):L('점령·유지','CAPTURE / HOLD'),color,'white',12))}
  if(s.id===state.site)alerts.push(`<circle cx="${s.x}" cy="${s.y}" r="85" fill="none" stroke="#ffcf4b" stroke-width="4" stroke-dasharray="7 6"/>`);
 }
@@ -98,7 +98,7 @@ function render(){
  $('guild').innerHTML=GUILDS.map(g=>`<option${g===state.guild?' selected':''}>${g}</option>`).join('');$('level').value=state.level;
  $('rank').innerHTML=`<option value="0">${L('상위 10명 외','Outside top 10')}</option>`+Array.from({length:10},(_,i)=>`<option value="${i+1}">${L(`${i+1}위 → 상대 ${i+1}위`,`#${i+1} → Enemy #${i+1}`)}</option>`).join('');$('rank').value=state.rank;
  $('arrival').innerHTML=`<option value="normal">${L('정상 · 개전 5분 전 이동','Normal · move at T−05:00')}</option><option value="early">${L('조기 배치 · 6분 전 즉시 이동','Early · move now at T−06:00')}</option>`;$('arrival').value=state.arrival;
- $('mapTitle').textContent=L('작전 지도 · 거점을 터치하세요','Tactical map · tap an objective');$('reset').textContent=L('처음으로','Reset');$('timelineLabel').textContent=L('작전 시간','Operation timeline');
+ $('mapTitle').textContent=L('작전 지도 · 선택 거점을 중심으로 확대','Tactical map · zoom into selected objective');$('reset').textContent=L('처음으로','Reset');$('timelineLabel').textContent=L('작전 시간','Operation timeline');
  $('legend').innerHTML=[['',L('27 미만 점령대','Below Lv27: capture')],['gold',L('27 이상 보호대','Lv27+: protect')],['red',L('상대','Enemy')]].map(([c,t])=>`<span><i class="dot ${c}"></i>${t}</span>`).join('');
  $('myTag').textContent='';$('sectorsTitle').textContent=L('길드별 담당','Guild assignments');
  $('sectors').innerHTML=[['cap',L('도성·북동','Capital + NE'),'ESTB'],['se',L('남동','SE'),'MAF7 · VKGS'],['nw',L('북서','NW'),'Loxo · PDA · RDK'],['sw',L('남서·도성 지원','SW + Capital'),L('지원 연합','Support allies')]].map(([id,n,g])=>`<button class="sector" data-sector="${id}" aria-pressed="false"><span>${n}</span><b>${g}</b></button>`).join('');
@@ -128,7 +128,7 @@ $('level').onchange=e=>{state.level=Math.max(1,Math.min(40,Math.round(Number(e.t
 $('rank').onchange=e=>{state.rank=Number(e.target.value);save();refresh()};
 $('arrival').onchange=e=>{state.arrival=e.target.value;refresh()};
 $('lang').onclick=()=>{state.lang=state.lang==='ko'?'en':'ko';render()};
-$('zoomIn').onclick=()=>{state.zoom=Math.min(1.6,state.zoom+.15);draw()};$('zoomOut').onclick=()=>{state.zoom=Math.max(1,state.zoom-.15);draw()};
+$('zoomIn').onclick=()=>{state.zoom=Math.min(2.4,state.zoom+.35);draw()};$('zoomOut').onclick=()=>{state.zoom=Math.max(1,state.zoom-.35);draw()};
 $('full').onclick=async()=>{const el=$('mapCard');try{if(document.fullscreenElement)await document.exitFullscreen();else if(el.requestFullscreen)await el.requestFullscreen();else if(params.has('embed'))window.open('kvk-operation.html?lang='+state.lang,'_blank');else{$('notice').textContent=L('이 브라우저는 전체 화면을 지원하지 않습니다. 지도를 확대해 주세요.','Fullscreen is unavailable. Use map zoom.')}}catch{$('notice').textContent=L('전체 화면 대신 확대 버튼을 사용하세요.','Use zoom instead of fullscreen.')}};
 function notifyHeight(){if(window.parent!==window)window.parent.postMessage({type:'kvk-height',height:document.documentElement.scrollHeight},location.origin)}
 new ResizeObserver(()=>notifyHeight()).observe(document.body);
