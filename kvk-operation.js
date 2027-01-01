@@ -40,7 +40,7 @@ function routePath(d,kind,width=7,extra=''){
 function pursuitPosition(rank,time){
  const left=rank<=5,lane=(rank-1)%5,drift=Math.sin(Math.max(0,time)*.025+rank)*18;
  const ey=40+lane*300+drift,ay=ey-12;
- return {ex:left?-140:1140,ey,ax:left?-75:1075,ay};
+ return {ex:left?-155:1155,ey,ax:left?-100:1100,ay};
 }
 function viewBox(){
  const pair=pursuitPosition(state.watchRank,state.time);
