@@ -2480,6 +2480,12 @@ function season3(){
  if(!j)Q('castle3').onchange=e=>{level3=+e.target.value;season3()}
 }
 
+function kvkOperation(){
+ const lang=document.documentElement.lang==='ko'?'ko':'en';
+ root.innerHTML='<div class="hqCard padHQ"><div class="caption">S29 / KvK OPERATION</div><h2>'+L('연합 거점 선점 작전','Allied Objective Control')+'</h2><p>'+L('길드·레벨을 선택하고 작전을 재생하세요.','Choose your guild and level, then play the operation.')+'</p><a class="hql" href="kvk-operation.html?lang='+lang+'">'+L('전체 화면으로 열기 ↗','Open full screen ↗')+'</a> <button id="legacyCapital">'+L('기존 도성전 훈련','Previous siege training')+'</button></div><iframe id="kvkOperationFrame" title="Server 29 KvK operation simulator" src="kvk-operation.html?embed=1&lang='+lang+'" style="width:100%;height:1500px;border:0;border-radius:22px;background:#081b30" loading="eager"></iframe>';
+ Q('legacyCapital').onclick=()=>game();
+}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==Q('kvkOperationFrame')?.contentWindow)return; if(e.data?.type==='kvk-height'&&Number.isFinite(e.data.height))Q('kvkOperationFrame').style.height=Math.min(5000,Math.max(700,e.data.height))+'px'});
 function mount(force=false){
  const target10=location.hash==='#season-candidates',forecast9=target10||location.hash==='#season-heroes';if(forecast9)seasonTab=1;const key=forecast9?'season':keys.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  if(key===route&&!force&&!forecast9)return;
@@ -2503,7 +2509,7 @@ function mount(force=false){
  Q('title').textContent=sim?T(0):titles[keys.indexOf(key)];
  Q('warning').textContent=sim?T(24):'ESTB   /   S29';
  if(sim||guide){root.replaceChildren();if(guide)hub3.set(2);else if(hub3.get()===2)hub3.set(-1);return}
- stopMatch(); if(key==='season')season3();else if(key==='heroes')hero3();else game();if(target10)requestAnimationFrame(()=>Q('candidates10')?.scrollIntoView())
+ stopMatch(); if(key==='season')season3();else if(key==='heroes')hero3();else if(key==='capital')kvkOperation();else game();if(target10)requestAnimationFrame(()=>Q('candidates10')?.scrollIntoView())
 }
 nav.onclick=e=>{const b=e.target.closest('[data-hq]');if(!b)return;if(typeof working!=='undefined'&&working)return;location.hash=b.dataset.hq};
 window.addEventListener('hashchange',()=>mount());Q('lang').addEventListener('change',()=>queueMicrotask(()=>mount(true)));
