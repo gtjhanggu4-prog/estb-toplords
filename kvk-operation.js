@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const SUPPORT=['REST','NEX1','ITFr','Kil','OCE','FTW','KWA','FAm2','Art','LOX2','mnZl','nnn','BDH','PDA2'];
 const GUILDS=['ESTB','MAF7','VKGS','Loxo','PDA','RDK',...SUPPORT];
-const SITES=[{id:'cap',x:500,y:399,ko:'도성',en:'Capital',guilds:['ESTB']},{id:'ne',x:746,y:220,ko:'북동 발리스타',en:'NE Ballista',guilds:['ESTB']},{id:'nw',x:254,y:220,ko:'북서 발리스타',en:'NW Ballista',guilds:['Loxo','PDA','RDK']},{id:'se',x:746,y:578,ko:'남동 발리스타',en:'SE Ballista',guilds:['MAF7','VKGS']},{id:'sw',x:254,y:578,ko:'남서 발리스타',en:'SW Ballista',guilds:SUPPORT}];
+const SITES=[{id:'cap',x:500,y:640,ko:'도성',en:'Capital',guilds:['ESTB']},{id:'ne',x:746,y:220,ko:'북동 발리스타',en:'NE Ballista',guilds:['ESTB']},{id:'nw',x:254,y:220,ko:'북서 발리스타',en:'NW Ballista',guilds:['Loxo','PDA','RDK']},{id:'se',x:746,y:1060,ko:'남동 발리스타',en:'SE Ballista',guilds:['MAF7','VKGS']},{id:'sw',x:254,y:1060,ko:'남서 발리스타',en:'SW Ballista',guilds:SUPPORT}];
 let state={lang:params.get('lang')==='en'?'en':'ko',guild:'ESTB',level:27,rank:0,arrival:'normal',time:-420,speed:15,playing:false,threat:'none',site:'ne',zoom:1,layer:'all',watchRank:1,overview:!window.matchMedia('(max-width:600px)').matches};
 try{const saved=JSON.parse(localStorage.getItem('s29-operation-profile')||'null');if(saved){if(GUILDS.includes(saved.guild))state.guild=saved.guild;if(Number.isInteger(saved.level)&&saved.level>=1&&saved.level<=40)state.level=saved.level;if(Number.isInteger(saved.rank)&&saved.rank>=0&&saved.rank<=10)state.rank=saved.rank}}catch{}
 if(params.get('embed')==='1')document.body.classList.add('embed');
@@ -39,13 +39,13 @@ function routePath(d,kind,width=7,extra=''){
 }
 function pursuitPosition(rank,time){
  const left=rank<=5,lane=(rank-1)%5,drift=Math.sin(Math.max(0,time)*.025+rank)*18;
- const ey=40+lane*166+drift,ay=ey-12;
- return {ex:left?-120:1120,ey,ax:left?-55:1055,ay};
+ const ey=40+lane*300+drift,ay=ey-12;
+ return {ex:left?-140:1140,ey,ax:left?-75:1075,ay};
 }
 function viewBox(){
  const pair=pursuitPosition(state.watchRank,state.time);
  const focus=state.layer==='track'?{x:(pair.ex+pair.ax)/2,y:(pair.ey+pair.ay)/2}:SITES.find(s=>s.id===state.site);
- if(state.overview&&state.zoom===1)return [-200,-70,1400,940];
+ if(state.overview&&state.zoom===1)return [-200,-70,1400,1400];
  const z=state.overview?state.zoom:Math.max(1.9,state.zoom),w=Math.max(460,1000/z),h=Math.max(460,800/z);
  return [focus.x-w/2,focus.y-(state.layer==='track'?0:25)-h/2,w,h];
 }
@@ -60,7 +60,7 @@ function fitMapItems(){
 }
 function mapLabels(){
  const svg=$('map'),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),scale=Math.abs(m?.a)||1;
- const font=Math.max(20,Math.min(72,12/scale)),guildFont=font+2,h=font*2+46,gap=10;
+ const font=Math.max(20,Math.min(72,12/scale)),guildFont=font+2,h=font*2+60,gap=10;
  const used=[],labels=[];const track=state.layer==='track';
  const paths=[...svg.querySelectorAll('#routes>g')].filter(g=>g.style.display!=='none'&&!g.classList.contains('inactive-route')).map(g=>g.querySelector('path')).filter(Boolean);
  const samples=paths.flatMap(p=>{const n=Math.max(4,Math.ceil(p.getTotalLength()/14));return Array.from({length:n+1},(_,i)=>p.getPointAtLength(p.getTotalLength()*i/n))});
@@ -81,7 +81,7 @@ function mapLabels(){
   }
   if(!best)continue;used.push(best);
   const {x,y,width}=best;
-  labels.push(`<g class="map-label" data-map-label="${s.id}" data-guilds="${escape(guilds)}" transform="translate(${x},${y})"><rect width="${width}" height="${h}" rx="12" fill="#102d45" stroke="#f1fbff" stroke-width="2"/><text x="${width/2}" y="${font+10}" text-anchor="middle" fill="white" font-size="${font}" font-weight="750">${escape(name)}</text><text x="${width/2}" y="${font*2+28}" text-anchor="middle" fill="#ffe588" font-size="${guildFont}" font-weight="850">${escape(guilds)}</text></g>`);
+  labels.push(`<g class="map-label" data-map-label="${s.id}" data-guilds="${escape(guilds)}" transform="translate(${x},${y})"><rect width="${width}" height="${h}" rx="12" fill="#102d45" stroke="#f1fbff" stroke-width="2"/><text x="${width/2}" y="${font+14}" text-anchor="middle" fill="white" font-size="${font}" font-weight="750">${escape(name)}</text><text x="${width/2}" y="${font*2+34}" text-anchor="middle" fill="#ffe588" font-size="${guildFont}" font-weight="850">${escape(guilds)}</text></g>`);
  }
  $('mapLabels').innerHTML=labels.join('');
  // Reserve label bands: routes are masked behind them and unrelated troops in a band are hidden.
@@ -90,10 +90,10 @@ function mapLabels(){
 }
 function staticMap(){
 const svg=$('map');svg.innerHTML=`<title id="svgTitle">${L('29서버 KvK 작전 지도','Server 29 KvK operation map')}</title><desc id="svgDesc">${L('중앙 도성과 네 방향 발리스타. ESTB만 도성과 북동 위쪽에 배치. 파란 투구는 점령대, 금색은 외곽 보호대, 빨강은 상대.','Capital at center, four ballistas. Only ESTB stages north of Capital and NE. Blue captures, gold protects, red is enemy.')}</desc>${defs()}<g id="zoomLayer"><rect x="-600" y="-600" width="2200" height="2200" fill="url(#ice)"/><rect x="-600" y="-600" width="2200" height="2200" fill="url(#hex)"/><ellipse cx="500" cy="400" rx="480" ry="380" fill="url(#wash)"/>
-<path d="M105 150Q500-115 892 151L968 410Q883 706 500 756Q123 706 32 410Z" fill="#bcecf53b" stroke="#f8ffffbc" stroke-width="5"/>
-<path d="M150 172Q500-48 850 172L916 410Q828 660 500 710Q172 660 84 410Z" fill="none" stroke="#2378a3" stroke-opacity=".6" stroke-dasharray="12 12" stroke-width="3"/>
+<path d="M105 80Q500-90 895 80L968 640Q890 1200 500 1260Q110 1200 32 640Z" fill="#bcecf53b" stroke="#f8ffffbc" stroke-width="5"/>
+<path d="M150 120Q500-30 850 120L916 640Q830 1160 500 1210Q170 1160 84 640Z" fill="none" stroke="#2378a3" stroke-opacity=".6" stroke-dasharray="12 12" stroke-width="3"/>
 <path d="m80 675 75-25 42 46 42-7M810 80 28 32 63-9M46 278 29 20-9 34M871 733l-45-17-30 14" fill="none" stroke="#effcff" stroke-width="4" opacity=".7"/>
-<path d="M500 400 746 220M500 400 254 220M500 400 746 578M500 400 254 578" stroke="#568eb1" stroke-width="2" stroke-dasharray="5 7" opacity=".35"/>
+<path d="M500 640 746 220M500 640 254 220M500 640 746 1060M500 640 254 1060" stroke="#568eb1" stroke-width="2" stroke-dasharray="5 7" opacity=".35"/>
 <g class="compass" transform="translate(930,60)"><path d="M0-25 12 10 0 3-12 10Z" fill="#163952" stroke="white" stroke-width="2"/><text text-anchor="middle" y="32" fill="#12344c" font-size="16" font-weight="900">N</text></g>
 
 <g id="sites">${SITES.map(s=>`<g class="site" tabindex="0" role="button" aria-label="${escape(siteName(s))}" data-site="${s.id}"><circle class="focusring" cx="${s.x}" cy="${s.y}" r="80" fill="#efffff4a" stroke="#ffffffad" stroke-width="2"/><circle cx="${s.x}" cy="${s.y}" r="68" fill="${s.id==='cap'?'#ffd14a33':'#258edc1c'}"/><use href="#${s.id==='cap'?'capital':'ballista'}" x="${s.x-65}" y="${s.y-65}" width="130" height="130" filter="url(#shadow)"/></g>`).join('')}</g>
@@ -110,10 +110,10 @@ const chosen=SITES.find(s=>s.id===state.site);const mySite=assigned();
 for(const [i,s] of SITES.entries()){
  const my=s.id===mySite||state.guild==='ESTB'&&s.id==='cap';
  const low=lowSpots(s),gold=goldSpots(s);
- low.forEach((p,j)=>{const dest=[lerp(p[0],s.x+(j?20:-20),capture),lerp(p[1],s.y-20,capture)];const origin=[p[0],i<3?-35:835];const x=lerp(origin[0],dest[0],progress),y=lerp(origin[1],dest[1],progress);units.push(helmet(x,y,'#2fb5f5',.92,j===0?'<27':'',my&&state.level<27&&!state.rank&&j===0));if(ph>=1)routes.push(routePath(`M${p[0]},${p[1]+20} Q${p[0]},${s.y-50} ${s.x+(j?22:-22)},${s.y-12}`,'capture',8))});
+ low.forEach((p,j)=>{const dest=[lerp(p[0],s.x+(j?20:-20),capture),lerp(p[1],s.y-20,capture)];const origin=[p[0],i<3?-140:1460];const x=lerp(origin[0],dest[0],progress),y=lerp(origin[1],dest[1],progress);units.push(helmet(x,y,'#2fb5f5',.92,j===0?'<27':'',my&&state.level<27&&!state.rank&&j===0));if(ph>=1)routes.push(routePath(`M${p[0]},${p[1]+20} Q${p[0]},${s.y-50} ${s.x+(j?22:-22)},${s.y-12}`,'capture',8))});
  if(ph>=1)routes.push(routePath(`M${s.x-132},${s.y+6} C${s.x-156},${s.y-188} ${s.x+156},${s.y-188} ${s.x+132},${s.y+6}`,'defense',8));
 
- gold.forEach((p,j)=>{let x=lerp(p[0],p[0]+(ph===3?Math.sin(time*.04+i+j)*10:0),progress),y=lerp(i<3?-70:870,p[1],progress);if(state.threat!=='none'&&ph>=2){const r=s.id===state.site?smooth((time-5)/25):state.threat==='retake'&&j===0?smooth((time-20)/45):0;x=lerp(x,chosen.x+(i%2?110:-110),r);y=lerp(y,chosen.y-70+(j?75:0),r)}if(ph>=2&&state.threat!=='none'&&(s.id===state.site||state.threat==='retake'&&j===0))routes.push(routePath(`M${p[0]},${p[1]} Q${(p[0]+x)/2},${Math.min(p[1],y)-40} ${x},${y}`,'defense',7));units.push(helmet(x,y,'#ffcf50',.98,j===0?'27+':'',my&&state.level>=27&&!state.rank&&j===0))});
+ gold.forEach((p,j)=>{let x=lerp(p[0],p[0]+(ph===3?Math.sin(time*.04+i+j)*10:0),progress),y=lerp(i<3?-140:1460,p[1],progress);if(state.threat!=='none'&&ph>=2){const r=s.id===state.site?smooth((time-5)/25):state.threat==='retake'&&j===0?smooth((time-20)/45):0;x=lerp(x,chosen.x+(i%2?110:-110),r);y=lerp(y,chosen.y-70+(j?75:0),r)}if(ph>=2&&state.threat!=='none'&&(s.id===state.site||state.threat==='retake'&&j===0))routes.push(routePath(`M${p[0]},${p[1]} Q${(p[0]+x)/2},${Math.min(p[1],y)-40} ${x},${y}`,'defense',7));units.push(helmet(x,y,'#ffcf50',.98,j===0?'27+':'',my&&state.level>=27&&!state.rank&&j===0))});
  if(s.id===state.site)alerts.push(`<circle cx="${s.x}" cy="${s.y}" r="85" fill="none" stroke="#ffcf4b" stroke-width="4" stroke-dasharray="7 6"/>`);
 }
 // Matching rank pairs follow the same curved perimeter lane; arrows point ally → enemy.
